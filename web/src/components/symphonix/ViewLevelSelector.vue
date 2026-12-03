@@ -1,5 +1,5 @@
 <template>
-  <div class="view-level-selector flex items-center bg-black/20 rounded-md p-0.5 text-xs">
+  <div class="view-level-selector flex items-center bg-[#0f291e] rounded-md p-0.5 text-xs">
     <button
       v-for="lvl in levels"
       :key="lvl.id"
@@ -7,8 +7,8 @@
       class="px-2 py-1 rounded transition-colors text-xs font-medium cursor-pointer"
       :class="
         currentLevel === lvl.id
-          ? 'bg-wp-primary-100 text-white font-bold shadow-xs'
-          : 'text-neutral-300 hover:text-white hover:bg-white/10'
+          ? 'bg-white text-[#0f291e] font-bold shadow-xs'
+          : 'text-white hover:bg-white/15'
       "
       :title="lvl.description"
       @click="setLevel(lvl.id)"

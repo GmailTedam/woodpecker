@@ -5,7 +5,9 @@
     <div class="flex items-center space-x-2">
       <router-link :to="{ name: 'home' }" class="-my-2 flex flex-col px-2">
         <WoodpeckerLogo class="h-8 w-8" />
-        <span class="text-xs" :title="version?.current">{{ version?.currentShort }}</span>
+        <span class="text-xs bg-[#0f291e] text-white px-1.5 py-0.5 rounded font-semibold" :title="version?.current">{{
+          version?.currentShort
+        }}</span>
       </router-link>
       <router-link v-if="user" :to="{ name: 'repos' }" class="navbar-clickable navbar-link">
         <span class="flex md:hidden">{{ $t('repos') }}</span>
