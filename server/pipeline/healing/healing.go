@@ -98,13 +98,14 @@ func DiagnoseAndHeal(ctx context.Context, _store store.Store, repo *model.Repo, 
 			Str("root_cause", diagnosis.RootCause).
 			Msg("Self-healing: transient failure detected, autonomously restarting pipeline")
 
-		envs := map[string]string{
-			"CI_SELF_HEALED":           "true",
-			"CI_SELF_HEALED_REASON":    diagnosis.RootCause,
-			"CI_SELF_HEALED_TIMESTAMP": fmt.Sprint(time.Now().Unix()),
+		if failedPipeline.AdditionalVariables == nil {
+			failedPipeline.AdditionalVariables = make(map[string]string)
 		}
+		failedPipeline.AdditionalVariables["CI_SELF_HEALED"] = "true"
+		failedPipeline.AdditionalVariables["CI_SELF_HEALED_REASON"] = diagnosis.RootCause
+		failedPipeline.AdditionalVariables["CI_SELF_HEALED_TIMESTAMP"] = fmt.Sprint(time.Now().Unix())
 
-		restarted, err := pipeline.Restart(ctx, _store, failedPipeline, repoUser, repo, envs)
+		restarted, err := pipeline.Restart(ctx, _store, failedPipeline, repoUser, repo)
 		if err != nil {
 			logger.Error().Err(err).Msg("Self-healing: failed to trigger automated pipeline restart")
 			return
