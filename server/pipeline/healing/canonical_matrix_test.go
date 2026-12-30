@@ -107,10 +107,10 @@ func TestCanonical14ColumnMatrixSchema(t *testing.T) {
 
 	// Validate Metadata
 	assert.Equal(t, "Standard BulletTrain 14-column format", matrix.Metadata.Format)
-	assert.Equal(t, 17, matrix.Metadata.TotalScenarios)
+	assert.Equal(t, 21, matrix.Metadata.TotalScenarios)
 	assert.Equal(t, "healthci_self_healing", matrix.Metadata.Component)
 	assert.NotEmpty(t, matrix.Metadata.RequirementsDoc)
-	assert.Len(t, matrix.Metadata.RequirementIDs, 8)
+	assert.Len(t, matrix.Metadata.RequirementIDs, 11)
 	assert.Len(t, matrix.TestCases, matrix.Metadata.TotalScenarios)
 
 	// Validate distribution
@@ -395,6 +395,73 @@ func TestCanonical14ColumnExecution(t *testing.T) {
 				assert.True(t, strings.Contains(diag.RootCause, "Exit 137") || strings.Contains(diag.RootCause, "OOM"))
 				assert.Equal(t, "RESTART", diag.RecommendedAction)
 
+			case "healthci_heal_triage_0018":
+				step := &model.Step{Name: "clone", ExitCode: 1}
+				diag := analyzeFailure(ctx, step, "fatal: Could not resolve host: github.com (DNS server returned general failure)")
+				assert.Equal(t, ClassTransient, diag.Classification)
+				assert.Equal(t, "RESTART", diag.RecommendedAction)
+
+			case "healthci_heal_triage_0019":
+				step := &model.Step{
+					Name:     "plan-check",
+					ExitCode: 0,
+					Error:    `write unix @->/run/host-services/docker.proxy.sock: write: broken pipe`,
+				}
+				diag := analyzeFailure(ctx, step, "test suite ... ok")
+				assert.Equal(t, ClassTransient, diag.Classification)
+				assert.Equal(t, "RESTART", diag.RecommendedAction)
+
+			case "healthci_heal_triage_0020":
+				var gotAuth, gotBody string
+				mockServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					gotAuth = r.Header.Get("Authorization")
+					var req map[string]any
+					_ = json.NewDecoder(r.Body).Decode(&req)
+					raw, _ := json.Marshal(req)
+					gotBody = string(raw)
+					assert.Equal(t, defaultSelfHealingModel, req["model"])
+					_ = json.NewEncoder(w).Encode(map[string]any{
+						"message": map[string]any{
+							"role":    "assistant",
+							"content": `{"classification": "CONFIG_DRIFT", "root_cause": "Stale config", "confidence": 0.92, "recommended_action": "MANUAL_INSPECTION"}`,
+						},
+					})
+				}))
+				defer mockServer.Close()
+
+				prevModel := server.Config.SelfHealing.Model
+				prevKey := server.Config.SelfHealing.APIKey
+				defer func() {
+					server.Config.SelfHealing.Model = prevModel
+					server.Config.SelfHealing.APIKey = prevKey
+				}()
+				t.Setenv("TEST_CANONICAL_GW_HDR", "gw-canonical-fixture")
+				server.Config.SelfHealing.Model = ""
+				server.Config.SelfHealing.APIKey = os.Getenv("TEST_CANONICAL_GW_HDR")
+
+				step := &model.Step{
+					Name:     "verified-secrets",
+					ExitCode: 183,
+					Error:    "CR-123456 token ghp_1234567890abcdefghijklmnop",
+				}
+				diag, err := queryAIDiagnostic(ctx, mockServer.URL+"/api/chat", step, "MPI-998877 NHS 943 476 5919")
+				require.NoError(t, err)
+				assert.Equal(t, ClassConfigDrift, diag.Classification)
+				assert.Equal(t, "Bearer gw-canonical-fixture", gotAuth)
+				assert.NotContains(t, gotBody, "CR-123456")
+				assert.NotContains(t, gotBody, "MPI-998877")
+				assert.NotContains(t, gotBody, "943 476 5919")
+				assert.NotContains(t, gotBody, "ghp_1234567890abcdefghijklmnop")
+
+			case "healthci_heal_triage_0021":
+				assert.NotNil(t, diagnosesTotal)
+				assert.NotNil(t, restartsTotal)
+				assert.NotNil(t, llmDurationSeconds)
+				assert.NotNil(t, llmErrorsTotal)
+				assert.NotNil(t, redactionsTotal)
+				_ = sanitizeForLLM("CR-000123")
+				_ = analyzeFailure(ctx, &model.Step{Name: "obs-check", ExitCode: 1}, "lint failed")
+
 			default:
 				t.Fatalf("Unimplemented test execution handler for canonical use case: %s", tc.UseCaseID)
 			}
@@ -435,6 +502,7 @@ func TestCanonical14ColumnExecution(t *testing.T) {
 				"server/pipeline/healing/multi_agent.go",
 				"server/pipeline/healing/synthetic_eval.go",
 				"server/pipeline/healing/healing.go",
+				"server/pipeline/healing/metrics.go",
 			},
 			ExecutedAt:      nowUTC,
 			Executor:        "server/pipeline/healing/canonical_matrix_test.go",

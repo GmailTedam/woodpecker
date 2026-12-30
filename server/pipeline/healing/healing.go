@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -28,8 +29,29 @@ import (
 	"go.woodpecker-ci.org/woodpecker/v3/server"
 	"go.woodpecker-ci.org/woodpecker/v3/server/model"
 	"go.woodpecker-ci.org/woodpecker/v3/server/pipeline"
+	"go.woodpecker-ci.org/woodpecker/v3/server/pipeline/phi"
 	"go.woodpecker-ci.org/woodpecker/v3/server/store"
 )
+
+const (
+	defaultSelfHealingModel      = "qwen2.5-coder:7b-continue-json-tools"
+	defaultSelfHealingTimeoutSec = 30
+)
+
+var secretTokenRegex = regexp.MustCompile(`(?i)(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|Bearer\s+[A-Za-z0-9._\-]{20,}|sk-[A-Za-z0-9]{20,}|token=[A-Za-z0-9._\-]{16,})`)
+
+// sanitizeForLLM redacts PHI (BulletTrain/NHS IDs) and common credential tokens before text reaches any LLM prompt.
+func sanitizeForLLM(input string) string {
+	redacted, phiDetected := phi.SanitizeLogData([]byte(input))
+	if phiDetected {
+		redactionsTotal.Inc()
+	}
+	sanitized := secretTokenRegex.ReplaceAllStringFunc(string(redacted), func(_ string) string {
+		redactionsTotal.Inc()
+		return "[REDACTED_SECRET]"
+	})
+	return sanitized
+}
 
 // Classification represents the diagnosed category of a pipeline failure.
 type Classification string
@@ -62,6 +84,7 @@ func DiagnoseAndHeal(ctx context.Context, _store store.Store, repo *model.Repo, 
 		Logger()
 
 	if failedPipeline.RerunCount >= int64(server.Config.SelfHealing.MaxRetries) {
+		restartsTotal.WithLabelValues("skipped_max_retries").Inc()
 		logger.Warn().Msg("Self-healing: max retry limit reached, skipping auto-remediation")
 		return
 	}
@@ -107,9 +130,11 @@ func DiagnoseAndHeal(ctx context.Context, _store store.Store, repo *model.Repo, 
 
 		restarted, err := pipeline.Restart(ctx, _store, failedPipeline, repoUser, repo)
 		if err != nil {
+			restartsTotal.WithLabelValues("failed").Inc()
 			logger.Error().Err(err).Msg("Self-healing: failed to trigger automated pipeline restart")
 			return
 		}
+		restartsTotal.WithLabelValues("triggered").Inc()
 
 		logger.Info().
 			Int64("new_pipeline_number", restarted.Number).
@@ -159,37 +184,57 @@ func findFailedStepAndLogs(ctx context.Context, _store store.Store, p *model.Pip
 
 // analyzeFailure combines deterministic heuristics with the optional AI diagnostic endpoint.
 func analyzeFailure(ctx context.Context, step *model.Step, logs string) Diagnosis {
-	// Fast Path: Deterministic pattern matching on logs
-	if diag, found := matchTransientPatterns(logs); found {
+	combined := logs
+	if step != nil && step.Error != "" {
+		combined = step.Error + "\n" + logs
+	}
+
+	// Fast Path: Deterministic pattern matching on runner error + logs
+	if diag, found := matchTransientPatterns(combined); found {
+		diagnosesTotal.WithLabelValues(string(diag.Classification), "regex").Inc()
 		return diag
 	}
 
-	// Deep Path: AI Endpoint if configured
+	// Deep Path: AI Endpoint if configured (always PHI/secret-redacted before leaving process)
 	endpoint := server.Config.SelfHealing.Endpoint
 	if endpoint != "" {
-		if diag, err := queryAIDiagnostic(ctx, endpoint, step, logs); err == nil {
+		sanitizedLogs := sanitizeForLLM(logs)
+		sanitizedStep := *step
+		if step != nil {
+			sanitizedStep.Error = sanitizeForLLM(step.Error)
+		}
+		start := time.Now()
+		if diag, err := queryAIDiagnostic(ctx, endpoint, &sanitizedStep, sanitizedLogs); err == nil {
+			llmDurationSeconds.Observe(time.Since(start).Seconds())
+			diagnosesTotal.WithLabelValues(string(diag.Classification), "llm").Inc()
 			return diag
 		} else {
+			llmDurationSeconds.Observe(time.Since(start).Seconds())
+			llmErrorsTotal.Inc()
 			log.Warn().Err(err).Msg("Self-healing: AI diagnostic query failed, falling back to heuristic")
 		}
 	}
 
 	// Exit code 137 typically corresponds to external kill / OOM
 	if step.ExitCode == 137 {
-		return Diagnosis{
+		diag := Diagnosis{
 			Classification:    ClassTransient,
 			RootCause:         "Container killed by host/runtime (Exit 137 / potential OOM)",
 			Confidence:        0.85,
 			RecommendedAction: "RESTART",
 		}
+		diagnosesTotal.WithLabelValues(string(diag.Classification), "exit_137").Inc()
+		return diag
 	}
 
-	return Diagnosis{
+	diag := Diagnosis{
 		Classification:    ClassCodeDefect,
 		RootCause:         fmt.Sprintf("Step %s exited with non-zero status %d", step.Name, step.ExitCode),
 		Confidence:        0.70,
 		RecommendedAction: "MANUAL_INSPECTION",
 	}
+	diagnosesTotal.WithLabelValues(string(diag.Classification), "fallback").Inc()
+	return diag
 }
 
 // matchTransientPatterns detects common infrastructure, network, and lock transients.
@@ -204,9 +249,13 @@ func matchTransientPatterns(logContent string) (Diagnosis, bool) {
 		{"i/o timeout", "I/O timeout during network transfer"},
 		{"tls handshake timeout", "TLS handshake timeout"},
 		{"temporary failure in name resolution", "DNS resolution transient"},
+		{"could not resolve host", "DNS host resolution transient"},
+		{"dns server returned general failure", "DNS server transient failure"},
 		{"network is unreachable", "Network temporarily unreachable"},
 		{"context deadline exceeded", "Context deadline exceeded"},
 		{"server misbehaving", "Upstream server misbehaving"},
+		{"broken pipe", "Transient socket broken pipe"},
+		{"docker.proxy.sock", "Transient Docker daemon proxy disconnect"},
 		{"502 bad gateway", "Upstream HTTP 502 Bad Gateway"},
 		{"503 service unavailable", "Upstream HTTP 503 Service Unavailable"},
 		{"504 gateway timeout", "Upstream HTTP 504 Gateway Timeout"},
@@ -229,27 +278,33 @@ func matchTransientPatterns(logContent string) (Diagnosis, bool) {
 	return Diagnosis{}, false
 }
 
-// queryAIDiagnostic sends a structured request to a local LLM (vLLM/Ollama) or CAID service.
+// queryAIDiagnostic sends a structured single-shot request to a local LLM (LiteLLM/Ollama/vLLM) or CAID service.
 func queryAIDiagnostic(ctx context.Context, endpoint string, step *model.Step, logExcerpt string) (Diagnosis, error) {
 	modelName := server.Config.SelfHealing.Model
 	if modelName == "" {
-		modelName = "qwen2.5-coder:32b"
+		modelName = defaultSelfHealingModel
 	}
+
+	safeLogs := sanitizeForLLM(logExcerpt)
+	safeStepError := sanitizeForLLM(step.Error)
 
 	var reqBody []byte
 	var err error
 
-	// If endpoint points to an OpenAI / Ollama compatible completions API
+	// If endpoint points to an OpenAI / LiteLLM / Ollama compatible chat API
 	if strings.Contains(endpoint, "chat/completions") || strings.Contains(endpoint, "api/chat") {
-		prompt := fmt.Sprintf("Analyze this CI step failure:\nStep Name: %s\nExit Code: %d\nLog Excerpt:\n%s\n\nClassify root cause into TRANSIENT, CODE_DEFECT, or CONFIG_DRIFT.",
-			step.Name, step.ExitCode, logExcerpt)
+		prompt := fmt.Sprintf("Analyze this CI step failure:\nStep Name: %s\nExit Code: %d\n", step.Name, step.ExitCode)
+		if safeStepError != "" {
+			prompt += fmt.Sprintf("Runner Error: %s\n", safeStepError)
+		}
+		prompt += fmt.Sprintf("Log Excerpt:\n%s\n\nClassify root cause into TRANSIENT, CODE_DEFECT, or CONFIG_DRIFT.", safeLogs)
 
 		payload := map[string]any{
 			"model": modelName,
 			"messages": []map[string]string{
 				{
 					"role":    "system",
-					"content": "You are Symphonix HealthCI Autonomous Self-Healing Diagnostic Agent. Respond ONLY with valid JSON having the exact keys: classification (TRANSIENT, CODE_DEFECT, or CONFIG_DRIFT), root_cause (concise explanation), confidence (float between 0 and 1.0), recommended_action (RESTART, MANUAL_INSPECTION, or AUTO_FIX).",
+					"content": "You are Symphonix HealthCI Diagnostic Agent. Respond ONLY with valid JSON having exact keys: classification (TRANSIENT, CODE_DEFECT, or CONFIG_DRIFT), root_cause (concise string), confidence (float 0..1), recommended_action (RESTART, MANUAL_INSPECTION, or AUTO_FIX). Definitions: TRANSIENT = network/DNS/docker socket/infra hiccup safe to retry. CONFIG_DRIFT = stale review/CVE lockfile/missing CI checkout/config load failure. CODE_DEFECT = lint error, test crash, policy violation, committed secret.",
 				},
 				{
 					"role":    "user",
@@ -257,6 +312,7 @@ func queryAIDiagnostic(ctx context.Context, endpoint string, step *model.Step, l
 				},
 			},
 			"temperature": 0.1,
+			"stream":      false,
 		}
 		reqBody, err = json.Marshal(payload)
 	} else {
@@ -265,7 +321,8 @@ func queryAIDiagnostic(ctx context.Context, endpoint string, step *model.Step, l
 			"model":       modelName,
 			"step_name":   step.Name,
 			"exit_code":   step.ExitCode,
-			"log_excerpt": logExcerpt,
+			"step_error":  safeStepError,
+			"log_excerpt": safeLogs,
 		}
 		reqBody, err = json.Marshal(payload)
 	}
@@ -279,8 +336,15 @@ func queryAIDiagnostic(ctx context.Context, endpoint string, step *model.Step, l
 		return Diagnosis{}, err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if apiKey := strings.TrimSpace(server.Config.SelfHealing.APIKey); apiKey != "" {
+		req.Header.Set("Authorization", "Bearer "+apiKey)
+	}
 
-	client := &http.Client{Timeout: 10 * time.Second}
+	timeoutSec := server.Config.SelfHealing.TimeoutSec
+	if timeoutSec <= 0 {
+		timeoutSec = defaultSelfHealingTimeoutSec
+	}
+	client := &http.Client{Timeout: time.Duration(timeoutSec) * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
 		return Diagnosis{}, err
@@ -296,20 +360,12 @@ func queryAIDiagnostic(ctx context.Context, endpoint string, step *model.Step, l
 		return Diagnosis{}, err
 	}
 
-	// Case A: OpenAI / Ollama chat completion format
+	// Case A: OpenAI / LiteLLM chat completion format (choices[0].message.content)
 	if choices, ok := rawResp["choices"].([]any); ok && len(choices) > 0 {
 		if firstChoice, ok := choices[0].(map[string]any); ok {
 			if msg, ok := firstChoice["message"].(map[string]any); ok {
 				if content, ok := msg["content"].(string); ok {
-					var diag Diagnosis
-					// Strip potential markdown code blocks ```json ... ```
-					cleanedContent := strings.TrimSpace(content)
-					cleanedContent = strings.TrimPrefix(cleanedContent, "```json")
-					cleanedContent = strings.TrimPrefix(cleanedContent, "```")
-					cleanedContent = strings.TrimSuffix(cleanedContent, "```")
-					cleanedContent = strings.TrimSpace(cleanedContent)
-
-					if err := json.Unmarshal([]byte(cleanedContent), &diag); err == nil && diag.Classification != "" {
+					if diag, ok := parseDiagnosisJSON(content); ok {
 						return diag, nil
 					}
 				}
@@ -317,7 +373,16 @@ func queryAIDiagnostic(ctx context.Context, endpoint string, step *model.Step, l
 		}
 	}
 
-	// Case B: Direct diagnosis object
+	// Case B: Ollama native /api/chat format (message.content)
+	if msg, ok := rawResp["message"].(map[string]any); ok {
+		if content, ok := msg["content"].(string); ok {
+			if diag, ok := parseDiagnosisJSON(content); ok {
+				return diag, nil
+			}
+		}
+	}
+
+	// Case C: Direct diagnosis object
 	rawBytes, _ := json.Marshal(rawResp)
 	var diag Diagnosis
 	if err := json.Unmarshal(rawBytes, &diag); err == nil && diag.Classification != "" {
@@ -330,4 +395,18 @@ func queryAIDiagnostic(ctx context.Context, endpoint string, step *model.Step, l
 		Confidence:        0.50,
 		RecommendedAction: "MANUAL_INSPECTION",
 	}, nil
+}
+
+func parseDiagnosisJSON(content string) (Diagnosis, bool) {
+	cleaned := strings.TrimSpace(content)
+	cleaned = strings.TrimPrefix(cleaned, "```json")
+	cleaned = strings.TrimPrefix(cleaned, "```")
+	cleaned = strings.TrimSuffix(cleaned, "```")
+	cleaned = strings.TrimSpace(cleaned)
+
+	var diag Diagnosis
+	if err := json.Unmarshal([]byte(cleaned), &diag); err == nil && diag.Classification != "" {
+		return diag, true
+	}
+	return Diagnosis{}, false
 }

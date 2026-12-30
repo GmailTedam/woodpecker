@@ -100,7 +100,9 @@ var Config = struct {
 	SelfHealing struct {
 		Enabled          bool
 		Endpoint         string
+		APIKey           string
 		Model            string
+		TimeoutSec       int
 		AutoRestartFlaky bool
 		MaxRetries       int
 	}

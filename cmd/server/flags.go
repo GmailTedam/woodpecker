@@ -708,13 +708,24 @@ var flags = append([]cli.Flag{
 	&cli.StringFlag{
 		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_ENDPOINT"),
 		Name:    "self-healing-endpoint",
-		Usage:   "endpoint URL for AI self-healing diagnostic service (e.g. Ollama/vLLM/CAID)",
+		Usage:   "endpoint URL for AI self-healing diagnostic service (e.g. LiteLLM gateway / Ollama / vLLM)",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_API_KEY"),
+		Name:    "self-healing-api-key",
+		Usage:   "optional bearer API key for AI self-healing diagnostic gateway (e.g. LiteLLM)",
 	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_MODEL"),
 		Name:    "self-healing-model",
-		Usage:   "local or remote LLM model name for self-healing diagnostics (e.g. qwen2.5-coder:32b)",
-		Value:   "qwen2.5-coder:32b",
+		Usage:   "local or remote LLM model name for self-healing diagnostics",
+		Value:   "qwen2.5-coder:7b-continue-json-tools",
+	},
+	&cli.IntFlag{
+		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_TIMEOUT_SEC"),
+		Name:    "self-healing-timeout-sec",
+		Usage:   "HTTP timeout in seconds for AI self-healing diagnostic calls",
+		Value:   30,
 	},
 	&cli.BoolFlag{
 		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_AUTO_RESTART_FLAKY"),

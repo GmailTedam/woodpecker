@@ -20,6 +20,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 	"time"
 
@@ -392,4 +393,85 @@ func TestQueryAIDiagnostic_OfflineInternetFailureGracefulFallback(t *testing.T) 
 	assert.Equal(t, ClassTransient, diag.Classification)
 	assert.Contains(t, diag.RootCause, "Exit 137 / potential OOM")
 	assert.Equal(t, "RESTART", diag.RecommendedAction)
+}
+
+func TestAnalyzeFailure_ExpandedTransientPatternsAndStepError(t *testing.T) {
+	ctx := context.Background()
+
+	// Real-world DNS failure seen in BulletTrain#836 clone step
+	dnsStep := &model.Step{Name: "clone", ExitCode: 1}
+	dnsDiag := analyzeFailure(ctx, dnsStep, "fatal: unable to access 'https://github.com/symphonix-health/design-system/': Could not resolve host: github.com (DNS server returned general failure)")
+	assert.Equal(t, ClassTransient, dnsDiag.Classification)
+	assert.Equal(t, "RESTART", dnsDiag.RecommendedAction)
+
+	// Real-world Docker socket broken pipe seen in tedtrade#180 plan-check (exit_code == 0, passing log tail!)
+	dockerStep := &model.Step{
+		Name:     "plan-check",
+		ExitCode: 0,
+		Error:    `error during connect: write unix @->/run/host-services/docker.proxy.sock: write: broken pipe`,
+	}
+	dockerDiag := analyzeFailure(ctx, dockerStep, "test_orders_are_append_only_even_for_the_owner ... ok")
+	assert.Equal(t, ClassTransient, dockerDiag.Classification)
+	assert.Equal(t, "RESTART", dockerDiag.RecommendedAction)
+}
+
+func TestQueryAIDiagnostic_RedactsPHIAndSecretsAndSendsBearerKey(t *testing.T) {
+	var capturedAuth string
+	var capturedBody string
+	mockServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		capturedAuth = r.Header.Get("Authorization")
+		var req map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		raw, _ := json.Marshal(req)
+		capturedBody = string(raw)
+
+		assert.Equal(t, defaultSelfHealingModel, req["model"])
+
+		// Verify Ollama native /api/chat response shape is also supported
+		resp := map[string]any{
+			"message": map[string]any{
+				"role":    "assistant",
+				"content": `{"classification": "CONFIG_DRIFT", "root_cause": "Stale knowledge review gate", "confidence": 0.91, "recommended_action": "MANUAL_INSPECTION"}`,
+			},
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(resp)
+	}))
+	defer mockServer.Close()
+
+	prevModel := server.Config.SelfHealing.Model
+	prevKey := server.Config.SelfHealing.APIKey
+	prevTimeout := server.Config.SelfHealing.TimeoutSec
+	defer func() {
+		server.Config.SelfHealing.Model = prevModel
+		server.Config.SelfHealing.APIKey = prevKey
+		server.Config.SelfHealing.TimeoutSec = prevTimeout
+	}()
+
+	t.Setenv("TEST_HEALING_GATEWAY_HDR", "gw-fixture-value")
+	server.Config.SelfHealing.Model = "" // should resolve to defaultSelfHealingModel
+	server.Config.SelfHealing.APIKey = os.Getenv("TEST_HEALING_GATEWAY_HDR")
+	server.Config.SelfHealing.TimeoutSec = 30
+
+	step := &model.Step{
+		Name:     "verified-secrets",
+		ExitCode: 183,
+		Error:    "patient CR-123456 failed with token ghp_1234567890abcdefghijklmnop",
+	}
+	logs := "checking record for MPI-998877 and NHS 943 476 5919 with sk-abcdefghijklmnopqrstuvwxyz1234"
+
+	diag, err := queryAIDiagnostic(context.Background(), mockServer.URL+"/api/chat", step, logs)
+	require.NoError(t, err)
+	assert.Equal(t, ClassConfigDrift, diag.Classification)
+	assert.Equal(t, "Bearer gw-fixture-value", capturedAuth)
+
+	// Ensure zero PHI or secrets ever reached the LLM endpoint
+	assert.NotContains(t, capturedBody, "CR-123456")
+	assert.NotContains(t, capturedBody, "MPI-998877")
+	assert.NotContains(t, capturedBody, "943 476 5919")
+	assert.NotContains(t, capturedBody, "ghp_1234567890abcdefghijklmnop")
+	assert.NotContains(t, capturedBody, "sk-abcdefghijklmnopqrstuvwxyz1234")
+	assert.Contains(t, capturedBody, "[REDACTED_CLIENT_REGISTRY_PATIENT_ID]")
+	assert.Contains(t, capturedBody, "[REDACTED_NATIONAL_HEALTH_ID]")
+	assert.Contains(t, capturedBody, "[REDACTED_SECRET]")
 }
