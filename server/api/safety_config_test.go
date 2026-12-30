@@ -1,0 +1,83 @@
+// Copyright 2026 Woodpecker Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"testing"
+
+	"github.com/gin-gonic/gin"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"go.woodpecker-ci.org/woodpecker/v3/server"
+)
+
+func TestAdminSafetyConfig_ConsolidatedAndMasksSecret(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	prevKey := server.Config.SelfHealing.APIKey
+	prevModel := server.Config.SelfHealing.Model
+	prevEndpoint := server.Config.SelfHealing.Endpoint
+	prevRetries := server.Config.SelfHealing.MaxRetries
+	defer func() {
+		server.Config.SelfHealing.APIKey = prevKey
+		server.Config.SelfHealing.Model = prevModel
+		server.Config.SelfHealing.Endpoint = prevEndpoint
+		server.Config.SelfHealing.MaxRetries = prevRetries
+	}()
+
+	t.Setenv("TEST_ADMIN_CFG_HDR", "gw-admin-fixture")
+	server.Config.SelfHealing.APIKey = os.Getenv("TEST_ADMIN_CFG_HDR")
+	server.Config.SelfHealing.Model = ""
+	server.Config.SelfHealing.Endpoint = "http://127.0.0.1:4000/v1/chat/completions"
+	server.Config.SelfHealing.MaxRetries = 2
+
+	r := gin.New()
+	r.GET("/api/admin/safety-config", GetAdminSafetyConfig)
+	r.POST("/api/admin/safety-config/rehearse", PostAdminSafetyConfigRehearse)
+
+	// 1. Consolidated config endpoint masks API key and reports draft DCB0129 docs honestly
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/api/admin/safety-config", nil)
+	r.ServeHTTP(w, req)
+	require.Equal(t, http.StatusOK, w.Code)
+	assert.NotContains(t, w.Body.String(), "gw-admin-fixture")
+
+	var cfg SafetyConfigResponse
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &cfg))
+	assert.True(t, cfg.SelfHealing.APIKeyConfigured)
+	assert.Equal(t, "qwen2.5-coder:7b-continue-json-tools", cfg.SelfHealing.Model)
+	assert.True(t, cfg.SecurityControls.LocalLLMOnly)
+	assert.False(t, cfg.PreGoLiveReady, "Draft DCB0129 docs must never report go-live ready before human CSO sign-off")
+	assert.Equal(t, "HUMAN_CSO_REQUIRED", cfg.SignOffMode)
+	assert.Len(t, cfg.DCB0129Documents, 3)
+
+	// 2. CSO SuperPersona rehearsal never records an official human sign-off
+	w2 := httptest.NewRecorder()
+	req2 := httptest.NewRequest(http.MethodPost, "/api/admin/safety-config/rehearse", nil)
+	r.ServeHTTP(w2, req2)
+	require.Equal(t, http.StatusOK, w2.Code)
+
+	var reh CSORehearsalResponse
+	require.NoError(t, json.Unmarshal(w2.Body.Bytes(), &reh))
+	assert.Equal(t, "clinical-safety-officer-superpersona", reh.ActorPersona)
+	assert.True(t, reh.RehearsalOnly)
+	assert.False(t, reh.OfficialSignOffApplied)
+	assert.Equal(t, "BLOCKED_PENDING_HUMAN_CSO", reh.OverallStatus)
+	assert.GreaterOrEqual(t, len(reh.Checks), 6)
+}

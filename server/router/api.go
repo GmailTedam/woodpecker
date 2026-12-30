@@ -233,6 +233,13 @@ func apiRoutes(e *gin.RouterGroup) {
 			logLevel.POST("", api.SetLogLevel)
 		}
 
+		safetyCfg := apiBase.Group("/admin/safety-config")
+		{
+			safetyCfg.Use(session.MustAdmin())
+			safetyCfg.GET("", api.GetAdminSafetyConfig)
+			safetyCfg.POST("/rehearse", api.PostAdminSafetyConfigRehearse)
+		}
+
 		agentBase := apiBase.Group("/agents")
 		{
 			agentBase.Use(session.MustAdmin())
