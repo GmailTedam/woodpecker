@@ -1,15 +1,15 @@
 {
   "metadata": {
     "format": "Standard BulletTrain 14-column format",
-    "total_scenarios": 17,
+    "total_scenarios": 21,
     "component": "healthci_self_healing",
     "data_source": "Symphonix HealthCI Autonomous Self-Healing Specification",
     "requirements_doc": "docs/HEALTHCI_SELF_HEALING_REQUIREMENTS.md",
     "executor": "server/pipeline/healing/canonical_matrix_test.go",
     "reconciliation": "Autonomous self-healing suite for Woodpecker HealthCI covering DCB0129 provenance, tiered quarantine, predictive sizing, YAML config repair, multi-agent cross-check, bounded counterfactuals, and air-gapped Qwen 2.5 Coder.",
     "distribution": {
-      "positive": 7,
-      "negative": 6,
+      "positive": 10,
+      "negative": 7,
       "edge": 4
     },
     "requirement_ids": [
@@ -19,8 +19,11 @@
       "FR-HEAL-004",
       "FR-HEAL-005",
       "FR-HEAL-006",
+      "FR-HEAL-007",
       "NFR-HEAL-001",
-      "NFR-HEAL-002"
+      "NFR-HEAL-002",
+      "NFR-HEAL-003",
+      "NFR-HEAL-004"
     ]
   },
   "test_cases": [
@@ -697,6 +700,166 @@
       "estimated_duration": 15,
       "automation_status": "automated",
       "notes": "Guarantees pipeline never deadlocks or panics when network drops"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0018",
+      "component": "healthci_self_healing",
+      "scenario": "Expanded DNS transient patterns classify clone failure as TRANSIENT with RESTART recommendation",
+      "test_type": "positive",
+      "priority": "high",
+      "expected_outcomes": [
+        "analyzeFailure matches 'could not resolve host' and 'dns server returned general failure'",
+        "Returns ClassTransient with RESTART action without invoking LLM"
+      ],
+      "preconditions": "Clone step fails with exit_code 1 and DNS resolution error in log tail",
+      "test_data": {
+        "original": "seed: step_failure[BulletTrain#836 clone, DNS server returned general failure]",
+        "requirement_ids": [
+          "FR-HEAL-007"
+        ],
+        "acceptance_criteria_ids": [
+          "FR-HEAL-007-AC01"
+        ]
+      },
+      "validation_rules": [
+        "diag.classification == 'TRANSIENT'",
+        "diag.recommended_action == 'RESTART'"
+      ],
+      "dependencies": [
+        "FR-HEAL-007"
+      ],
+      "tags": [
+        "dns_transient",
+        "fast_path",
+        "FR-HEAL-007",
+        "AC:FR-HEAL-007-AC01"
+      ],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Derived from real BulletTrain#836 pilot failure missed by legacy regex list"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0019",
+      "component": "healthci_self_healing",
+      "scenario": "Runner step.Error docker socket broken pipe triggers TRANSIENT even when exit_code is 0 and log tail passes",
+      "test_type": "positive",
+      "priority": "high",
+      "expected_outcomes": [
+        "analyzeFailure inspects step.Error alongside log tail",
+        "Detects docker.proxy.sock broken pipe as ClassTransient with RESTART action"
+      ],
+      "preconditions": "Step fails due to runner docker socket disconnect with exit_code 0",
+      "test_data": {
+        "original": "seed: step_failure[tedtrade#180 plan-check, docker.proxy.sock broken pipe]",
+        "requirement_ids": [
+          "FR-HEAL-007"
+        ],
+        "acceptance_criteria_ids": [
+          "FR-HEAL-007-AC02"
+        ]
+      },
+      "validation_rules": [
+        "diag.classification == 'TRANSIENT'",
+        "diag.recommended_action == 'RESTART'"
+      ],
+      "dependencies": [
+        "FR-HEAL-007"
+      ],
+      "tags": [
+        "step_error",
+        "docker_proxy",
+        "FR-HEAL-007",
+        "AC:FR-HEAL-007-AC02"
+      ],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Derived from real tedtrade#180 pilot failure invisible in log tail alone"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0020",
+      "component": "healthci_self_healing",
+      "scenario": "PHI and secret tokens are redacted before LLM call, bearer auth is attached, and Ollama /api/chat parses cleanly with installed default model",
+      "test_type": "negative",
+      "priority": "critical",
+      "expected_outcomes": [
+        "CR-*, MPI-*, valid NHS Modulus 11 ID, and GitHub/API tokens are redacted before HTTP send",
+        "Authorization Bearer header is attached when API key is configured",
+        "Empty model config resolves to qwen2.5-coder:7b-continue-json-tools",
+        "Ollama native /api/chat message.content JSON parses into Diagnosis"
+      ],
+      "preconditions": "Local mock Ollama /api/chat server running with bearer auth check",
+      "test_data": {
+        "original": "seed: step_failure[PHI + secret token in step.Error and logs]",
+        "requirement_ids": [
+          "NFR-HEAL-003"
+        ],
+        "acceptance_criteria_ids": [
+          "NFR-HEAL-003-AC01",
+          "NFR-HEAL-003-AC02"
+        ]
+      },
+      "validation_rules": [
+        "payload.contains('CR-123456') == false",
+        "payload.contains('MPI-998877') == false",
+        "payload.contains('943 476 5919') == false",
+        "payload.contains('ghp_') == false",
+        "auth_header.startsWith('Bearer ') == true",
+        "model == 'qwen2.5-coder:7b-continue-json-tools'"
+      ],
+      "dependencies": [
+        "NFR-HEAL-003"
+      ],
+      "tags": [
+        "zero_phi",
+        "secret_redaction",
+        "litellm_auth",
+        "NFR-HEAL-003",
+        "AC:NFR-HEAL-003-AC01",
+        "AC:NFR-HEAL-003-AC02"
+      ],
+      "estimated_duration": 10,
+      "automation_status": "automated",
+      "notes": "Enforces zero-PHI and zero-secret egress invariant before local LLM triage"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0021",
+      "component": "healthci_self_healing",
+      "scenario": "Prometheus healing metrics record diagnoses, redactions, LLM errors, and latency without runtime panics",
+      "test_type": "positive",
+      "priority": "medium",
+      "expected_outcomes": [
+        "diagnoses_total, restarts_total, llm_duration_seconds, llm_errors_total, and redactions_total are initialized",
+        "analyzeFailure and sanitizeForLLM safely record metric observations"
+      ],
+      "preconditions": "Healing package metrics registered via promauto",
+      "test_data": {
+        "original": "seed: metrics_check[woodpecker_healing_*]",
+        "requirement_ids": [
+          "NFR-HEAL-004"
+        ],
+        "acceptance_criteria_ids": [
+          "NFR-HEAL-004-AC01"
+        ]
+      },
+      "validation_rules": [
+        "diagnosesTotal != nil",
+        "restartsTotal != nil",
+        "llmDurationSeconds != nil",
+        "llmErrorsTotal != nil",
+        "redactionsTotal != nil"
+      ],
+      "dependencies": [
+        "NFR-HEAL-004"
+      ],
+      "tags": [
+        "observability",
+        "prometheus",
+        "NFR-HEAL-004",
+        "AC:NFR-HEAL-004-AC01"
+      ],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Closes shadow-mode observability blind spot flagged by caid_validate"
     }
   ]
 }

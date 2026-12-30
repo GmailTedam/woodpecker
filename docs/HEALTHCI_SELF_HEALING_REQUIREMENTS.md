@@ -52,6 +52,13 @@
   * **FR-HEAL-006-AC01**: Perturbations must be bounded strictly to micro-intervals ($\pm 1.0\%$, $\pm 2.0\%$) around the decision boundary.
   * **FR-HEAL-006-AC02**: Output must adhere to standard FHIR R4 `Observation` JSON schemas, including valid LOINC coding and interpretation flags (`CRITICAL` vs `NORMAL`).
 
+### FR-HEAL-007: Structured Local-LLM Triage & Expanded Deterministic Fast-Path
+* **Description**: Based on the Phase 1 shadow-replay benchmark over 15 real failed pipelines from the Woodpecker pilot (6,965 failures vs. 2,638 successes), free-form 7B native tool-calling loops regressed to `60%` JSON parse rate and `0/2` transient recall, whereas deterministic context prefetch + single-shot `qwen2.5-coder:7b-continue-json-tools` achieved `100%` JSON parse rate, `100%` transient precision/recall, `+33.3%` 3-class accuracy lift over legacy regex (`73.3%` vs `40.0%`), and `24.7s` p95 latency on CPU. The refactor therefore replaces the missing `qwen2.5-coder:32b` default with `qwen2.5-coder:7b-continue-json-tools`, inspects `step.Error` alongside log tails, and expands deterministic transient patterns.
+* **Acceptance Criteria**:
+  * **FR-HEAL-007-AC01**: `matchTransientPatterns` must match `could not resolve host` and `dns server returned general failure` (derived from `BulletTrain#836 clone`) as `TRANSIENT` / `RESTART` without calling the LLM.
+  * **FR-HEAL-007-AC02**: `analyzeFailure` must inspect `step.Error` alongside the log tail and classify `docker.proxy.sock` / `broken pipe` runner failures (derived from `tedtrade#180 plan-check`, `exit_code == 0`) as `TRANSIENT` / `RESTART`.
+* **Traceability**: `healthci_heal_triage_0018`, `healthci_heal_triage_0019` (`server/pipeline/healing/healing.go`, `server/pipeline/healing/canonical_matrix_test.go`).
+
 ---
 
 ## 2. Non-Functional Requirements (NFR)
@@ -67,3 +74,16 @@
 * **Acceptance Criteria**:
   * **NFR-HEAL-002-AC01**: SignalBox layout audit must confirm `has_unnecessary_scroll: false` with page content bottom $\le 991\text{px}$.
   * **NFR-HEAL-002-AC02**: Tabbed segmentation must be used to partition clinical gate, self-healing telemetry, and CDR 1.0.0 views.
+
+### NFR-HEAL-003: Zero-PHI & Zero-Secret LLM Boundary, Gateway Auth & Local Model Default
+* **Description**: Every step log and runner error string must pass through PHI and credential-token scrubbing before leaving the Woodpecker process to any LLM endpoint. Gateway requests must support bearer authentication (`WOODPECKER_SELF_HEALING_API_KEY`), configurable timeout (`WOODPECKER_SELF_HEALING_TIMEOUT_SEC`, default `30s`), Ollama native `/api/chat` responses, and default to the installed local model `qwen2.5-coder:7b-continue-json-tools`.
+* **Acceptance Criteria**:
+  * **NFR-HEAL-003-AC01**: `sanitizeForLLM` must redact BulletTrain IDs (`CR-*`, `MPI-*`, `BT-PAT-*`, `BT-*`), valid NHS Modulus 11 numbers, and credential tokens (`ghp_*`, `github_pat_*`, `Bearer *`, `sk-*`, `token=*`) before HTTP dispatch.
+  * **NFR-HEAL-003-AC02**: Requests attach `Authorization: Bearer <APIKey>` when configured, resolve empty model config to `qwen2.5-coder:7b-continue-json-tools`, and parse both OpenAI/LiteLLM `/v1/chat/completions` and Ollama `/api/chat` JSON payloads.
+* **Traceability**: `healthci_heal_triage_0020` (`server/pipeline/healing/healing.go`, `cmd/server/flags.go`, `cmd/server/setup.go`, `server/config.go`).
+
+### NFR-HEAL-004: Shadow-Mode Prometheus Observability
+* **Description**: Self-healing decisions, redactions, restarts, LLM latency, and LLM errors must be exported via Prometheus metrics (using `promauto`) to close the observability blind spot identified by `caid_validate` during shadow-mode operation.
+* **Acceptance Criteria**:
+  * **NFR-HEAL-004-AC01**: Expose `woodpecker_healing_diagnoses_total{classification, source}`, `woodpecker_healing_restarts_total{outcome}`, `woodpecker_healing_llm_duration_seconds`, `woodpecker_healing_llm_errors_total`, and `woodpecker_healing_redactions_total` without runtime panics.
+* **Traceability**: `healthci_heal_triage_0021` (`server/pipeline/healing/metrics.go`, `server/pipeline/healing/healing.go`).
