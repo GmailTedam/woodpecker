@@ -279,6 +279,11 @@ const routes: RouteRecordRaw[] = [
         component: (): Component => import('~/views/admin/AdminQueue.vue'),
       },
       {
+        path: 'safety',
+        name: 'admin-settings-safety',
+        component: (): Component => import('~/views/admin/AdminSafetyConfig.vue'),
+      },
+      {
         path: 'forges',
         component: (): Component => import('~/views/RouterView.vue'),
         props: true,
