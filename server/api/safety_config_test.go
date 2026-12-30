@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -80,4 +81,24 @@ func TestAdminSafetyConfig_ConsolidatedAndMasksSecret(t *testing.T) {
 	assert.False(t, reh.OfficialSignOffApplied)
 	assert.Equal(t, "BLOCKED_PENDING_HUMAN_CSO", reh.OverallStatus)
 	assert.GreaterOrEqual(t, len(reh.Checks), 6)
+}
+
+// TestConsolidatedConfigGate prevents future SelfHealing configuration fields from bypassing
+// the consolidated /api/admin/safety-config interface.
+func TestConsolidatedConfigGate(t *testing.T) {
+	cfgType := reflect.TypeOf(server.Config.SelfHealing)
+	viewType := reflect.TypeOf(SelfHealingConfigView{})
+
+	viewFields := make(map[string]bool, viewType.NumField())
+	for i := 0; i < viewType.NumField(); i++ {
+		viewFields[viewType.Field(i).Name] = true
+	}
+
+	for i := 0; i < cfgType.NumField(); i++ {
+		name := cfgType.Field(i).Name
+		if viewFields[name] || viewFields[name+"Configured"] {
+			continue
+		}
+		t.Errorf("server.Config.SelfHealing.%s is not exposed in consolidated SelfHealingConfigView (/api/admin/safety-config); add it (or %sConfigured if secret)", name, name)
+	}
 }

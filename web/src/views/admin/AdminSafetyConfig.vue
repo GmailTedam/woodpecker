@@ -86,6 +86,18 @@
                 <th class="py-1.5 font-medium text-wp-text-alt-100">Sign-Off Policy</th>
                 <td class="py-1.5 font-mono text-amber-300">{{ config?.sign_off_mode ?? 'HUMAN_CSO_REQUIRED' }}</td>
               </tr>
+              <tr class="border-t border-wp-background-400">
+                <th class="py-1.5 font-medium text-wp-text-alt-100">Approval Mode / Open Signup</th>
+                <td class="py-1.5 font-mono text-wp-text-100">{{ config?.pipeline_guardrails.default_approval_mode || 'default' }} / {{ config?.permissions.open_registration ? 'OPEN' : 'RESTRICTED' }}</td>
+              </tr>
+              <tr class="border-t border-wp-background-400">
+                <th class="py-1.5 font-medium text-wp-text-alt-100">Timeout (Default / Max)</th>
+                <td class="py-1.5 font-mono text-wp-text-100">{{ config?.pipeline_guardrails.default_timeout_minutes ?? 0 }}m / {{ config?.pipeline_guardrails.max_timeout_minutes ?? 0 }}m</td>
+              </tr>
+              <tr class="border-t border-wp-background-400">
+                <th class="py-1.5 font-medium text-wp-text-alt-100">Prometheus Auth Token</th>
+                <td class="py-1.5 font-mono text-wp-text-100">{{ config?.observability.prometheus_auth_configured ? 'CONFIGURED (masked)' : 'NOT SET' }}</td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -194,6 +206,19 @@ interface SafetyConfig {
     secret_token_scrubbing_active: boolean;
     cso_protected_branch_gate_active: boolean;
     local_llm_only: boolean;
+  };
+  pipeline_guardrails: {
+    default_approval_mode: string;
+    default_timeout_minutes: number;
+    max_timeout_minutes: number;
+    privileged_plugins: string[];
+    authenticate_public_repos: boolean;
+  };
+  permissions: {
+    open_registration: boolean;
+  };
+  observability: {
+    prometheus_auth_configured: boolean;
   };
   dcb0129_documents: {
     name: string;
