@@ -45,6 +45,25 @@ type SecurityControlsView struct {
 	LocalLLMOnly                 bool `json:"local_llm_only"`
 }
 
+// PipelineGuardrailsView consolidates pipeline execution safety knobs from server.Config.Pipeline.
+type PipelineGuardrailsView struct {
+	DefaultApprovalMode     string   `json:"default_approval_mode"`
+	DefaultTimeoutMinutes   int64    `json:"default_timeout_minutes"`
+	MaxTimeoutMinutes       int64    `json:"max_timeout_minutes"`
+	PrivilegedPlugins       []string `json:"privileged_plugins"`
+	AuthenticatePublicRepos bool     `json:"authenticate_public_repos"`
+}
+
+// PermissionsConfigView consolidates access governance knobs from server.Config.Permissions.
+type PermissionsConfigView struct {
+	OpenRegistration bool `json:"open_registration"`
+}
+
+// ObservabilityConfigView consolidates masked metrics configuration from server.Config.Prometheus.
+type ObservabilityConfigView struct {
+	PrometheusAuthConfigured bool `json:"prometheus_auth_configured"`
+}
+
 // DCB0129DocStatus reports presence and human sign-off state for a required DCB0129 document.
 type DCB0129DocStatus struct {
 	Name                string `json:"name"`
@@ -56,11 +75,14 @@ type DCB0129DocStatus struct {
 
 // SafetyConfigResponse consolidates all HealthCI pre-go-live configuration in one admin payload.
 type SafetyConfigResponse struct {
-	SelfHealing      SelfHealingConfigView `json:"self_healing"`
-	SecurityControls SecurityControlsView  `json:"security_controls"`
-	DCB0129Documents []DCB0129DocStatus    `json:"dcb0129_documents"`
-	PreGoLiveReady   bool                  `json:"pre_golive_ready"`
-	SignOffMode      string                `json:"sign_off_mode"`
+	SelfHealing        SelfHealingConfigView   `json:"self_healing"`
+	SecurityControls   SecurityControlsView    `json:"security_controls"`
+	PipelineGuardrails PipelineGuardrailsView  `json:"pipeline_guardrails"`
+	Permissions        PermissionsConfigView   `json:"permissions"`
+	Observability      ObservabilityConfigView `json:"observability"`
+	DCB0129Documents   []DCB0129DocStatus      `json:"dcb0129_documents"`
+	PreGoLiveReady     bool                    `json:"pre_golive_ready"`
+	SignOffMode        string                  `json:"sign_off_mode"`
 }
 
 // RehearsalCheck represents one pre-go-live verification check run by the CSO SuperPersona.
@@ -160,6 +182,19 @@ func buildSafetyConfig() SafetyConfigResponse {
 			SecretTokenScrubbingActive:   true,
 			CSOProtectedBranchGateActive: true,
 			LocalLLMOnly:                 isLocalEndpoint(server.Config.SelfHealing.Endpoint),
+		},
+		PipelineGuardrails: PipelineGuardrailsView{
+			DefaultApprovalMode:     string(server.Config.Pipeline.DefaultApprovalMode),
+			DefaultTimeoutMinutes:   server.Config.Pipeline.DefaultTimeout,
+			MaxTimeoutMinutes:       server.Config.Pipeline.MaxTimeout,
+			PrivilegedPlugins:       server.Config.Pipeline.PrivilegedPlugins,
+			AuthenticatePublicRepos: server.Config.Pipeline.AuthenticatePublicRepos,
+		},
+		Permissions: PermissionsConfigView{
+			OpenRegistration: server.Config.Permissions.Open,
+		},
+		Observability: ObservabilityConfigView{
+			PrometheusAuthConfigured: strings.TrimSpace(server.Config.Prometheus.AuthToken) != "",
 		},
 		DCB0129Documents: docs,
 		PreGoLiveReady:   ready,
