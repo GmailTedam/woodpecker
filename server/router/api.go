@@ -237,6 +237,7 @@ func apiRoutes(e *gin.RouterGroup) {
 		{
 			safetyCfg.Use(session.MustAdmin())
 			safetyCfg.GET("", api.GetAdminSafetyConfig)
+			safetyCfg.GET("/telemetry", api.GetAdminSafetyTelemetry)
 			safetyCfg.POST("/rehearse", api.PostAdminSafetyConfigRehearse)
 		}
 

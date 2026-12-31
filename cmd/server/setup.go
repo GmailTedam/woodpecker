@@ -297,5 +297,9 @@ func setupEvilGlobals(ctx context.Context, c *cli.Command, s store.Store) (err e
 	server.Config.SelfHealing.TimeoutSec = int(c.Int("self-healing-timeout-sec"))
 	server.Config.SelfHealing.AutoRestartFlaky = c.Bool("self-healing-auto-restart-flaky")
 	server.Config.SelfHealing.MaxRetries = int(c.Int("self-healing-max-retries"))
+	server.Config.SelfHealing.AutonomousRepairScope = strings.TrimSpace(c.String("self-healing-repair-scope"))
+	server.Config.SelfHealing.RepairApprovalTier = strings.TrimSpace(c.String("self-healing-repair-approval-tier"))
+	server.Config.SelfHealing.AsyncPHIAudit = c.Bool("self-healing-async-phi-audit")
+	server.Config.SelfHealing.SignOffPolicy = strings.TrimSpace(c.String("self-healing-sign-off-policy"))
 	return nil
 }

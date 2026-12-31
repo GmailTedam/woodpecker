@@ -59,6 +59,26 @@
   * **FR-HEAL-007-AC02**: `analyzeFailure` must inspect `step.Error` alongside the log tail and classify `docker.proxy.sock` / `broken pipe` runner failures (derived from `tedtrade#180 plan-check`, `exit_code == 0`) as `TRANSIENT` / `RESTART`.
 * **Traceability**: `healthci_heal_triage_0018`, `healthci_heal_triage_0019` (`server/pipeline/healing/healing.go`, `server/pipeline/healing/canonical_matrix_test.go`).
 
+### FR-HEAL-008: Persistent Healing & Safety Store (PostgreSQL / xorm)
+* **Description**: All self-healing runs, DCB0129 patch provenance records, 72-hour test quarantines, per-repo P95 memory telemetry (`repo_id + step_name`), and safety policy transitions must persist in PostgreSQL via `xorm` migration `034_create_healing_tables.go`.
+* **Acceptance Criteria**:
+  * **FR-HEAL-008-AC01**: `predictive.go` scopes telemetry keys by `repo_id:step_name` so two repositories with identical step names never collide.
+  * **FR-HEAL-008-AC02**: `HealingStore` persists and retrieves all 5 tables across store re-initialization.
+* **Traceability**: `healthci_heal_triage_0022` (`server/store/datastore/healing.go`, `server/pipeline/healing/predictive.go`).
+
+### FR-HEAL-009: Configurable Autonomous Code Repair with Approval Safeguards
+* **Description**: Administrators configure `AutonomousRepairScope` (`off` | `config_only` | `draft_pr` | `branch_with_approval`) and `RepairApprovalTier` in `/admin/safety`. Every repair candidate must pass Turn 2 clinical safety checks and DCB0129 provenance recording, and direct pushes to protected branches are hard-blocked.
+* **Acceptance Criteria**:
+  * **FR-HEAL-009-AC01**: Default scope `off` fails closed (`ErrAutonomousRepairDisabled`); `config_only` blocks non-config code patches.
+  * **FR-HEAL-009-AC02**: Valid draft patches record SHA-256 provenance while protected-branch direct pushes fail closed (`ErrProtectedDirectPush`).
+* **Traceability**: `healthci_heal_triage_0023`, `healthci_heal_triage_0024` (`server/pipeline/healing/repair_worker.go`).
+
+### FR-HEAL-010: Policy-Driven CSO Sign-Off & SuperPersona Rehearsal
+* **Description**: Decouple sign-off execution from regulatory policy via `SignOffPolicy` (`HUMAN_CSO_REQUIRED` fail-closed default vs. `SUPERPERSONA_ENGINEERING` rehearsal mode).
+* **Acceptance Criteria**:
+  * **FR-HEAL-010-AC01**: `HUMAN_CSO_REQUIRED` blocks go-live while DCB0129 drafts are unsigned; `SUPERPERSONA_ENGINEERING` completes end-to-end rehearsal without recording official human sign-off (`official_sign_off_applied: false`).
+* **Traceability**: `healthci_heal_triage_0025` (`server/api/safety_config.go`).
+
 ---
 
 ## 2. Non-Functional Requirements (NFR)
@@ -87,3 +107,21 @@
 * **Acceptance Criteria**:
   * **NFR-HEAL-004-AC01**: Expose `woodpecker_healing_diagnoses_total{classification, source}`, `woodpecker_healing_restarts_total{outcome}`, `woodpecker_healing_llm_duration_seconds`, `woodpecker_healing_llm_errors_total`, and `woodpecker_healing_redactions_total` without runtime panics.
 * **Traceability**: `healthci_heal_triage_0021` (`server/pipeline/healing/metrics.go`, `server/pipeline/healing/healing.go`).
+
+### NFR-HEAL-005: Evidence-Gated Replay Benchmark (`n >= 50`) & GPU/CPU Backend Probe
+* **Description**: Replay benchmarks must evaluate `n >= 50` redacted pilot failures and detect active Ollama inference hardware (`gpu` vs `cpu` vs `offline`) via `/api/ps`.
+* **Acceptance Criteria**:
+  * **NFR-HEAL-005-AC01**: `ProbeOllamaBackend` classifies `gpu`, `cpu`, and `offline` accurately and `shadow_replay_benchmark.py` achieves `100%` LLM JSON parse rate and `<= 30s` p95 latency (`n = 50` receipt: `30/30` JSON valid, `16.9s` p95 on CPU).
+* **Traceability**: `healthci_heal_triage_0026` (`server/pipeline/healing/phi_audit_async.go`, `contrib/symphonix/tests/shadow_replay_benchmark.py`).
+
+### NFR-HEAL-006: Consolidated Governance Configuration Reflection Gate
+* **Description**: `TestConsolidatedConfigGate` must reflect over `SelfHealing`, `Pipeline`, `Permissions`, and `Prometheus` and fail CI if any new governance config field bypasses `/api/admin/safety-config`.
+* **Acceptance Criteria**:
+  * **NFR-HEAL-006-AC01**: All governance fields across all 4 config structs are exposed or secret-masked in `SafetyConfigResponse`.
+* **Traceability**: `server/api/safety_config_test.go::TestConsolidatedConfigGate`.
+
+### NFR-HEAL-007: Hybrid Async PHI Audit & Live SignalBox Telemetry
+* **Description**: Preserve `< 1ms` inline regex/Modulus 11 streaming redaction while providing opt-in post-step local-LLM unstructured PHI audit (`AuditLogPHIAsync`) and live Prometheus telemetry in `GET /api/admin/safety-config/telemetry` and `useSignalBox.ts`.
+* **Acceptance Criteria**:
+  * **NFR-HEAL-007-AC01**: `AuditLogPHIAsync` flags unstructured PHI and increments `woodpecker_healing_redactions_total`; `SnapshotTelemetry()` returns live non-negative Prometheus counter values.
+* **Traceability**: `healthci_heal_triage_0027` (`server/pipeline/healing/phi_audit_async.go`, `server/pipeline/healing/metrics.go`, `web/src/compositions/useSignalBox.ts`).

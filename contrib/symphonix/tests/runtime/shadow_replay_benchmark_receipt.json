@@ -1,0 +1,899 @@
+{
+  "executed_at": "2026-12-31T13:05:07.862658+00:00",
+  "model": "qwen2.5-coder:7b-continue-json-tools",
+  "inference_backend": "cpu",
+  "sample_count": 50,
+  "fast_path_hits": 20,
+  "llm_calls": 30,
+  "llm_json_parse_rate": "30/30 (100.0%)",
+  "phi_and_secret_redactions": 0,
+  "classification_counts": {
+    "TRANSIENT": 30,
+    "CODE_DEFECT": 14,
+    "CONFIG_DRIFT": 6
+  },
+  "latency_p50_ms": 3749.0,
+  "latency_p95_ms": 16895.8,
+  "samples": [
+    {
+      "repo_id": 64,
+      "repo": "symphonix-health/symphonix-public",
+      "pipeline_number": 2515,
+      "step_id": 42859,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "request returned 500 Internal Server Error for API route and version http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "DNS host resolution transient",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 544,
+      "step_id": 41107,
+      "step_name": "static-analysis",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01MA4DZ32RM30H6FPWG8AYYE1V/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 541,
+      "step_id": 40866,
+      "step_name": "dependency-vulnerabilities",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01MA2MYHX5HYXVRCDJA16836J8/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker socket connection issue",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 16895.8,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 64,
+      "repo": "symphonix-health/symphonix-public",
+      "pipeline_number": 1921,
+      "step_id": 38395,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "request returned 500 Internal Server Error for API route and version http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "API version mismatch between client and server",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 3745.3,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 21,
+      "repo": "symphonix-health/etps",
+      "pipeline_number": 60,
+      "step_id": 31156,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M89RWFN3SGE97PP7F9FN8PR4/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker socket connection issue",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 5812.7,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 19,
+      "repo": "symphonix-health/eps",
+      "pipeline_number": 88,
+      "step_id": 31081,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M89QNDRBMQNP58TKY48YARWQ/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker connection issue",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 4858.7,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 36,
+      "repo": "symphonix-health/nexus-a2a-protocol",
+      "pipeline_number": 80,
+      "step_id": 30976,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M88ZDQCMGK58Z1MMVNK6PA6M/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 330,
+      "step_id": 30973,
+      "step_name": "dependency-vulnerabilities",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M88ZDET0QFSSX0QA9ZQZQATG/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker socket connection issue",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 4244.3,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 22,
+      "repo": "symphonix-health/genomics-interpretation",
+      "pipeline_number": 69,
+      "step_id": 30623,
+      "step_name": "verified-secrets",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M85C4GPXYSY53CVFBP5TQVJF/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker socket connection issue",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 4273.8,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 11,
+      "repo": "symphonix-health/caid-agent",
+      "pipeline_number": 94,
+      "step_id": 29874,
+      "step_name": "full-pytest",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M8490JN0Y7F3Z7AEN0H46STJ/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker connection issue",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 5671.4,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 11,
+      "repo": "symphonix-health/caid-agent",
+      "pipeline_number": 92,
+      "step_id": 29112,
+      "step_name": "full-pytest",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M8015RAD3YVS39QXT8XH3ECK/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 271,
+      "step_id": 25142,
+      "step_name": "dependency-vulnerabilities",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JKRTDVHN3HRSY69CJQ5WEB/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.04,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 270,
+      "step_id": 25059,
+      "step_name": "no-bypass-whole-tree",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JFGPCWZDHSCDT8N8EMW3PF/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 52,
+      "repo": "symphonix-health/supply-chain-erp",
+      "pipeline_number": 45,
+      "step_id": 25021,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JF0R39T6116E1BPCBKE1P5/wait\": writ",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient socket broken pipe",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 2,
+      "repo": "symphonix-health/design-system",
+      "pipeline_number": 276,
+      "step_id": 24977,
+      "step_name": "visual-checks-light",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JD3HFQ6FZVYERSWWWV3YTX/wait\": EOF",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Visual checks failed due to contrast issues in various states and themes.",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 15701.5,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 269,
+      "step_id": 24948,
+      "step_name": "static-analysis",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JCXNM4761KWA1XS97664TQ/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 27,
+      "repo": "symphonix-health/hear-the-risk",
+      "pipeline_number": 46,
+      "step_id": 24868,
+      "step_name": "static-analysis",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JCJ6X452DX2G9TKFHR5JEM/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 15,
+      "repo": "symphonix-health/clinical-trial-system",
+      "pipeline_number": 55,
+      "step_id": 24759,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JC6B1GYT16ES516HEWEPTY/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker socket connection issue",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 5729.4,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 11,
+      "repo": "symphonix-health/caid-agent",
+      "pipeline_number": 78,
+      "step_id": 24733,
+      "step_name": "full-pytest",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7JC48EQEDDG6JN7H1FQ0N4D/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker connection issue",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 6146.4,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 2,
+      "repo": "symphonix-health/design-system",
+      "pipeline_number": 258,
+      "step_id": 21434,
+      "step_name": "visual-checks-light",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M7A3E39WF8S0JZXM9A0JTHVC/wait\": EOF",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "The script is attempting to read a file that does not exist at the specified path.",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 13229.1,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 3,
+      "repo": "TedamTrading/tedtrade",
+      "pipeline_number": 180,
+      "step_id": 4153,
+      "step_name": "plan-check",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M69KQNVSDJYTWP6YQEB4857D/wait\": writ",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient socket broken pipe",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.03,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 90,
+      "step_id": 3778,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "request returned 500 Internal Server Error for API route and version http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "DNS host resolution transient",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.03,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 64,
+      "repo": "symphonix-health/symphonix-public",
+      "pipeline_number": 16,
+      "step_id": 2850,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M6191BXQ6NT0QWYD433EXGMH/wait\": EOF",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Docker socket connection issue",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 5732.4,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 78,
+      "step_id": 2839,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M6190Z0G31RDMXR2V3WTYA1R/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 64,
+      "repo": "symphonix-health/symphonix-public",
+      "pipeline_number": 15,
+      "step_id": 2820,
+      "step_name": "verified-secrets",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M5YMNPV5Q86TB584N5H0BHR6/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.01,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 76,
+      "step_id": 2802,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M5YMNA55N4C8QDPS0TP4YGQ9/wait\": writ",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient socket broken pipe",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 76,
+      "step_id": 2806,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M5YMNA59MB6QCA593SFRWSYY/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 67,
+      "step_id": 2615,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "request returned 500 Internal Server Error for API route and version http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "DNS host resolution transient",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.03,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 67,
+      "step_id": 2619,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "request returned 500 Internal Server Error for API route and version http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "DNS host resolution transient",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 66,
+      "step_id": 2601,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "request returned 500 Internal Server Error for API route and version http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "DNS host resolution transient",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 66,
+      "step_id": 2605,
+      "step_name": "clone",
+      "exit_code": 0,
+      "step_error": "request returned 500 Internal Server Error for API route and version http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "DNS host resolution transient",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.02,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 3,
+      "repo": "TedamTrading/tedtrade",
+      "pipeline_number": 63,
+      "step_id": 342,
+      "step_name": "plan-check",
+      "exit_code": 0,
+      "step_error": "error during connect: Post \"http://%2Fvar%2Frun%2Fdocker.sock/v1.55/containers/wp_01M5A38XB7Q6EE9ZXCWH94P5JR/wait\": read",
+      "diagnosis": {
+        "classification": "TRANSIENT",
+        "root_cause": "Transient Docker daemon proxy disconnect",
+        "confidence": 0.95,
+        "source": "regex"
+      },
+      "latency_ms": 0.04,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 53,
+      "repo": "symphonix-health/symphonix-assurance",
+      "pipeline_number": 373,
+      "step_id": 54035,
+      "step_name": "static-readiness-evidence",
+      "exit_code": 2,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Missing module 'caid' and missing file 'workspace-tooling/hardware_admission_guard.py'",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 9216.2,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 53,
+      "repo": "symphonix-health/symphonix-assurance",
+      "pipeline_number": 372,
+      "step_id": 54026,
+      "step_name": "static-readiness-evidence",
+      "exit_code": 2,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Missing module 'caid' and missing file 'workspace-tooling/hardware_admission_guard.py'",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 4558.4,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 863,
+      "step_id": 54016,
+      "step_name": "clinical-knowledge-kenya",
+      "exit_code": 3,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CONFIG_DRIFT",
+        "root_cause": "Missing or outdated release evidence for clinical knowledge sources",
+        "confidence": 0.9,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 5509.3,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 863,
+      "step_id": 54015,
+      "step_name": "clinical-knowledge-uk-england",
+      "exit_code": 3,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CONFIG_DRIFT",
+        "root_cause": "Overdue clinical knowledge source reviews and stale source checks",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 6484.3,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 863,
+      "step_id": 54017,
+      "step_name": "healthcare-standards-review",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "The script encountered an error indicating that the authority review is overdue.",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 4924.3,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 862,
+      "step_id": 54001,
+      "step_name": "dependency-vulnerabilities",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Outdated or vulnerable dependencies in package-lock.json files",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 16563.5,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 862,
+      "step_id": 54003,
+      "step_name": "static-analysis",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Syntax errors and timeouts in various Python and HTML files",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 45806.7,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 862,
+      "step_id": 53996,
+      "step_name": "healthcare-standards-review",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "The script encountered an error indicating that the authority review is overdue, which is a logical error in the script's logic or data handling.",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 4781.1,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 862,
+      "step_id": 53994,
+      "step_name": "clinical-knowledge-uk-england",
+      "exit_code": 3,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CONFIG_DRIFT",
+        "root_cause": "Overdue clinical knowledge source reviews and stale source checks",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 3613.0,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 862,
+      "step_id": 53998,
+      "step_name": "no-bypass-whole-tree",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "New policy violations detected in the codebase.",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 5027.1,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 862,
+      "step_id": 53995,
+      "step_name": "clinical-knowledge-kenya",
+      "exit_code": 3,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CONFIG_DRIFT",
+        "root_cause": "Missing or outdated release evidence for clinical knowledge sources",
+        "confidence": 0.9,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 3749.0,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 861,
+      "step_id": 53948,
+      "step_name": "clinical-knowledge-uk-england",
+      "exit_code": 3,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CONFIG_DRIFT",
+        "root_cause": "Overdue clinical knowledge source reviews and stale source checks",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 3690.8,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 861,
+      "step_id": 53949,
+      "step_name": "clinical-knowledge-kenya",
+      "exit_code": 3,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CONFIG_DRIFT",
+        "root_cause": "Missing or outdated release evidence for clinical knowledge sources",
+        "confidence": 0.9,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 3486.3,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 861,
+      "step_id": 53957,
+      "step_name": "static-analysis",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Syntax errors and timeouts in multiple files",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 45231.7,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 861,
+      "step_id": 53950,
+      "step_name": "healthcare-standards-review",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "The script encountered an error indicating that the authority review is overdue.",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 4030.0,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 861,
+      "step_id": 53952,
+      "step_name": "no-bypass-whole-tree",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Hardcoded endpoints and internal mocks in test code",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 6587.7,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 861,
+      "step_id": 53955,
+      "step_name": "dependency-vulnerabilities",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Dependency vulnerabilities detected",
+        "confidence": 0.95,
+        "recommended_action": "RESTART",
+        "source": "llm"
+      },
+      "latency_ms": 3280.1,
+      "parse_ok": true
+    },
+    {
+      "repo_id": 10,
+      "repo": "symphonix-health/BulletTrain",
+      "pipeline_number": 860,
+      "step_id": 53941,
+      "step_name": "no-bypass-whole-tree",
+      "exit_code": 1,
+      "step_error": "",
+      "diagnosis": {
+        "classification": "CODE_DEFECT",
+        "root_cause": "Hardcoded endpoints and use of monkeypatch for internal mocks detected",
+        "confidence": 0.95,
+        "recommended_action": "MANUAL_INSPECTION",
+        "source": "llm"
+      },
+      "latency_ms": 4118.0,
+      "parse_ok": true
+    }
+  ]
+}

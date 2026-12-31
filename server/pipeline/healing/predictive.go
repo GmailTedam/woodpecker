@@ -16,6 +16,7 @@ package healing
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"sort"
 	"sync"
@@ -52,7 +53,7 @@ func NewTelemetryMemoryPredictor() *TelemetryMemoryPredictor {
 }
 
 func makeMetricKey(repoID int64, stepName string) string {
-	return stepName // Can be scoped by repo or global for step
+	return fmt.Sprintf("%d:%s", repoID, stepName)
 }
 
 // RecordStepMetric records execution metrics for future predictions.

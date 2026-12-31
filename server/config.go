@@ -98,12 +98,16 @@ var Config = struct {
 		OwnersAllowlist *permissions.OwnersAllowlist
 	}
 	SelfHealing struct {
-		Enabled          bool
-		Endpoint         string
-		APIKey           string
-		Model            string
-		TimeoutSec       int
-		AutoRestartFlaky bool
-		MaxRetries       int
+		Enabled               bool
+		Endpoint              string
+		APIKey                string
+		Model                 string
+		TimeoutSec            int
+		AutoRestartFlaky      bool
+		MaxRetries            int
+		AutonomousRepairScope string
+		RepairApprovalTier    string
+		AsyncPHIAudit         bool
+		SignOffPolicy         string
 	}
 }{}

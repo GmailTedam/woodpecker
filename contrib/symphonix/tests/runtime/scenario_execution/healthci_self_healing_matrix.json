@@ -10,9 +10,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -37,9 +39,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -64,9 +68,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -91,9 +97,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -118,9 +126,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -145,9 +155,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -172,9 +184,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -199,9 +213,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -226,9 +242,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -253,9 +271,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -280,9 +300,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -307,9 +329,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -334,9 +358,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -361,9 +387,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -388,9 +416,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -415,9 +445,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -442,9 +474,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -469,9 +503,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -496,9 +532,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -523,9 +561,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -550,9 +590,11 @@
         "server/pipeline/healing/multi_agent.go",
         "server/pipeline/healing/synthetic_eval.go",
         "server/pipeline/healing/healing.go",
-        "server/pipeline/healing/metrics.go"
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
       ],
-      "executed_at": "2026-12-30T20:01:28Z",
+      "executed_at": "2026-12-31T13:13:24Z",
       "executor": "server/pipeline/healing/canonical_matrix_test.go",
       "failures": [],
       "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
@@ -567,8 +609,182 @@
       ],
       "source": "woodpecker-healthci-go-runner",
       "use_case_id": "healthci_heal_triage_0021"
+    },
+    {
+      "app_paths_dispatched": [
+        "server/pipeline/healing/provenance.go",
+        "server/pipeline/healing/quarantine.go",
+        "server/pipeline/healing/predictive.go",
+        "server/pipeline/healing/config_repair.go",
+        "server/pipeline/healing/multi_agent.go",
+        "server/pipeline/healing/synthetic_eval.go",
+        "server/pipeline/healing/healing.go",
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
+      ],
+      "executed_at": "2026-12-31T13:13:24Z",
+      "executor": "server/pipeline/healing/canonical_matrix_test.go",
+      "failures": [],
+      "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
+      "matrix_row_index": 21,
+      "matrix_row_sha256": "44a4c5ed9df1ddb7289d271764bfeb76d6fcfee3a774da24d4468b44b0561983",
+      "outcome": "passed",
+      "pytest_node_id": "server/pipeline/healing/canonical_matrix_test.go::TestCanonical14ColumnExecution/healthci_heal_triage_0022",
+      "services_started": [
+        "woodpecker-server",
+        "postgres:16",
+        "symphonix-healing-llm"
+      ],
+      "source": "woodpecker-healthci-go-runner",
+      "use_case_id": "healthci_heal_triage_0022"
+    },
+    {
+      "app_paths_dispatched": [
+        "server/pipeline/healing/provenance.go",
+        "server/pipeline/healing/quarantine.go",
+        "server/pipeline/healing/predictive.go",
+        "server/pipeline/healing/config_repair.go",
+        "server/pipeline/healing/multi_agent.go",
+        "server/pipeline/healing/synthetic_eval.go",
+        "server/pipeline/healing/healing.go",
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
+      ],
+      "executed_at": "2026-12-31T13:13:24Z",
+      "executor": "server/pipeline/healing/canonical_matrix_test.go",
+      "failures": [],
+      "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
+      "matrix_row_index": 22,
+      "matrix_row_sha256": "4d2010515a16cda30ad1daad8c4359c76a2702aaf8f987b1f343f408c28df3c0",
+      "outcome": "passed",
+      "pytest_node_id": "server/pipeline/healing/canonical_matrix_test.go::TestCanonical14ColumnExecution/healthci_heal_triage_0023",
+      "services_started": [
+        "woodpecker-server",
+        "postgres:16",
+        "symphonix-healing-llm"
+      ],
+      "source": "woodpecker-healthci-go-runner",
+      "use_case_id": "healthci_heal_triage_0023"
+    },
+    {
+      "app_paths_dispatched": [
+        "server/pipeline/healing/provenance.go",
+        "server/pipeline/healing/quarantine.go",
+        "server/pipeline/healing/predictive.go",
+        "server/pipeline/healing/config_repair.go",
+        "server/pipeline/healing/multi_agent.go",
+        "server/pipeline/healing/synthetic_eval.go",
+        "server/pipeline/healing/healing.go",
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
+      ],
+      "executed_at": "2026-12-31T13:13:24Z",
+      "executor": "server/pipeline/healing/canonical_matrix_test.go",
+      "failures": [],
+      "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
+      "matrix_row_index": 23,
+      "matrix_row_sha256": "0ba79942a1b3077948152e14479e0f56db2ffe877a3f2e5f4e18b8bf650c4386",
+      "outcome": "passed",
+      "pytest_node_id": "server/pipeline/healing/canonical_matrix_test.go::TestCanonical14ColumnExecution/healthci_heal_triage_0024",
+      "services_started": [
+        "woodpecker-server",
+        "postgres:16",
+        "symphonix-healing-llm"
+      ],
+      "source": "woodpecker-healthci-go-runner",
+      "use_case_id": "healthci_heal_triage_0024"
+    },
+    {
+      "app_paths_dispatched": [
+        "server/pipeline/healing/provenance.go",
+        "server/pipeline/healing/quarantine.go",
+        "server/pipeline/healing/predictive.go",
+        "server/pipeline/healing/config_repair.go",
+        "server/pipeline/healing/multi_agent.go",
+        "server/pipeline/healing/synthetic_eval.go",
+        "server/pipeline/healing/healing.go",
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
+      ],
+      "executed_at": "2026-12-31T13:13:24Z",
+      "executor": "server/pipeline/healing/canonical_matrix_test.go",
+      "failures": [],
+      "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
+      "matrix_row_index": 24,
+      "matrix_row_sha256": "a89a6d6c3fe4bd416b4bfc2d22934ec3747be79a559b8b60151175ed6d60ef48",
+      "outcome": "passed",
+      "pytest_node_id": "server/pipeline/healing/canonical_matrix_test.go::TestCanonical14ColumnExecution/healthci_heal_triage_0025",
+      "services_started": [
+        "woodpecker-server",
+        "postgres:16",
+        "symphonix-healing-llm"
+      ],
+      "source": "woodpecker-healthci-go-runner",
+      "use_case_id": "healthci_heal_triage_0025"
+    },
+    {
+      "app_paths_dispatched": [
+        "server/pipeline/healing/provenance.go",
+        "server/pipeline/healing/quarantine.go",
+        "server/pipeline/healing/predictive.go",
+        "server/pipeline/healing/config_repair.go",
+        "server/pipeline/healing/multi_agent.go",
+        "server/pipeline/healing/synthetic_eval.go",
+        "server/pipeline/healing/healing.go",
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
+      ],
+      "executed_at": "2026-12-31T13:13:24Z",
+      "executor": "server/pipeline/healing/canonical_matrix_test.go",
+      "failures": [],
+      "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
+      "matrix_row_index": 25,
+      "matrix_row_sha256": "5cb2584ffe76b8b02a4068f0c91f5991fee19eb69edb4c53ed574c40a5b8a80f",
+      "outcome": "passed",
+      "pytest_node_id": "server/pipeline/healing/canonical_matrix_test.go::TestCanonical14ColumnExecution/healthci_heal_triage_0026",
+      "services_started": [
+        "woodpecker-server",
+        "postgres:16",
+        "symphonix-healing-llm"
+      ],
+      "source": "woodpecker-healthci-go-runner",
+      "use_case_id": "healthci_heal_triage_0026"
+    },
+    {
+      "app_paths_dispatched": [
+        "server/pipeline/healing/provenance.go",
+        "server/pipeline/healing/quarantine.go",
+        "server/pipeline/healing/predictive.go",
+        "server/pipeline/healing/config_repair.go",
+        "server/pipeline/healing/multi_agent.go",
+        "server/pipeline/healing/synthetic_eval.go",
+        "server/pipeline/healing/healing.go",
+        "server/pipeline/healing/metrics.go",
+        "server/pipeline/healing/repair_worker.go",
+        "server/pipeline/healing/phi_audit_async.go"
+      ],
+      "executed_at": "2026-12-31T13:13:24Z",
+      "executor": "server/pipeline/healing/canonical_matrix_test.go",
+      "failures": [],
+      "matrix_file": "contrib/symphonix/tests/reduced_json_matrices/healthci_self_healing_matrix.14col.json",
+      "matrix_row_index": 26,
+      "matrix_row_sha256": "d560b911d27433eb677887823dacf209492382d36c49da744d14bc9fddd9f5ae",
+      "outcome": "passed",
+      "pytest_node_id": "server/pipeline/healing/canonical_matrix_test.go::TestCanonical14ColumnExecution/healthci_heal_triage_0027",
+      "services_started": [
+        "woodpecker-server",
+        "postgres:16",
+        "symphonix-healing-llm"
+      ],
+      "source": "woodpecker-healthci-go-runner",
+      "use_case_id": "healthci_heal_triage_0027"
     }
   ],
   "schema_version": "SYMPHONIX_SCENARIO_EXECUTION_RESULT_V1",
-  "written_at": "2026-12-30T20:01:28Z"
+  "written_at": "2026-12-31T13:13:24Z"
 }
