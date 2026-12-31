@@ -24,17 +24,22 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"go.woodpecker-ci.org/woodpecker/v3/server"
+	"go.woodpecker-ci.org/woodpecker/v3/server/pipeline/healing"
 )
 
 // SelfHealingConfigView exposes non-secret self-healing configuration for the consolidated Admin UI.
 type SelfHealingConfigView struct {
-	Enabled          bool   `json:"enabled"`
-	Endpoint         string `json:"endpoint"`
-	APIKeyConfigured bool   `json:"api_key_configured"`
-	Model            string `json:"model"`
-	TimeoutSec       int    `json:"timeout_sec"`
-	AutoRestartFlaky bool   `json:"auto_restart_flaky"`
-	MaxRetries       int    `json:"max_retries"`
+	Enabled               bool   `json:"enabled"`
+	Endpoint              string `json:"endpoint"`
+	APIKeyConfigured      bool   `json:"api_key_configured"`
+	Model                 string `json:"model"`
+	TimeoutSec            int    `json:"timeout_sec"`
+	AutoRestartFlaky      bool   `json:"auto_restart_flaky"`
+	MaxRetries            int    `json:"max_retries"`
+	AutonomousRepairScope string `json:"autonomous_repair_scope"`
+	RepairApprovalTier    string `json:"repair_approval_tier"`
+	AsyncPHIAudit         bool   `json:"async_phi_audit"`
+	SignOffPolicy         string `json:"sign_off_policy"`
 }
 
 // SecurityControlsView reports active safety/security invariants for pre-go-live inspection.
@@ -61,7 +66,17 @@ type PermissionsConfigView struct {
 
 // ObservabilityConfigView consolidates masked metrics configuration from server.Config.Prometheus.
 type ObservabilityConfigView struct {
-	PrometheusAuthConfigured bool `json:"prometheus_auth_configured"`
+	PrometheusAuthConfigured bool   `json:"prometheus_auth_configured"`
+	InferenceBackend         string `json:"inference_backend"`
+}
+
+// SafetyTelemetryResponse returns live Prometheus healing counters for AdminSafetyConfig and useSignalBox.
+type SafetyTelemetryResponse struct {
+	Telemetry        healing.TelemetrySnapshot `json:"telemetry"`
+	InferenceBackend string                    `json:"inference_backend"`
+	SignOffPolicy    string                    `json:"sign_off_policy"`
+	PreGoLiveReady   bool                      `json:"pre_golive_ready"`
+	CapturedAt       string                    `json:"captured_at"`
 }
 
 // DCB0129DocStatus reports presence and human sign-off state for a required DCB0129 document.
@@ -152,6 +167,18 @@ func buildSafetyConfig() SafetyConfigResponse {
 	if timeoutSec <= 0 {
 		timeoutSec = 30
 	}
+	repairScope := strings.TrimSpace(server.Config.SelfHealing.AutonomousRepairScope)
+	if repairScope == "" {
+		repairScope = healing.RepairScopeOff
+	}
+	approvalTier := strings.TrimSpace(server.Config.SelfHealing.RepairApprovalTier)
+	if approvalTier == "" {
+		approvalTier = "dual_human_with_cso"
+	}
+	signOffPolicy := strings.TrimSpace(server.Config.SelfHealing.SignOffPolicy)
+	if signOffPolicy == "" {
+		signOffPolicy = "HUMAN_CSO_REQUIRED"
+	}
 
 	docs := []DCB0129DocStatus{
 		inspectDCB0129Doc("Clinical Risk Management Plan", "docs/CRMP.md"),
@@ -169,13 +196,17 @@ func buildSafetyConfig() SafetyConfigResponse {
 
 	return SafetyConfigResponse{
 		SelfHealing: SelfHealingConfigView{
-			Enabled:          server.Config.SelfHealing.Enabled,
-			Endpoint:         server.Config.SelfHealing.Endpoint,
-			APIKeyConfigured: strings.TrimSpace(server.Config.SelfHealing.APIKey) != "",
-			Model:            model,
-			TimeoutSec:       timeoutSec,
-			AutoRestartFlaky: server.Config.SelfHealing.AutoRestartFlaky,
-			MaxRetries:       server.Config.SelfHealing.MaxRetries,
+			Enabled:               server.Config.SelfHealing.Enabled,
+			Endpoint:              server.Config.SelfHealing.Endpoint,
+			APIKeyConfigured:      strings.TrimSpace(server.Config.SelfHealing.APIKey) != "",
+			Model:                 model,
+			TimeoutSec:            timeoutSec,
+			AutoRestartFlaky:      server.Config.SelfHealing.AutoRestartFlaky,
+			MaxRetries:            server.Config.SelfHealing.MaxRetries,
+			AutonomousRepairScope: repairScope,
+			RepairApprovalTier:    approvalTier,
+			AsyncPHIAudit:         server.Config.SelfHealing.AsyncPHIAudit,
+			SignOffPolicy:         signOffPolicy,
 		},
 		SecurityControls: SecurityControlsView{
 			ZeroPHIRedactionActive:       true,
@@ -195,16 +226,31 @@ func buildSafetyConfig() SafetyConfigResponse {
 		},
 		Observability: ObservabilityConfigView{
 			PrometheusAuthConfigured: strings.TrimSpace(server.Config.Prometheus.AuthToken) != "",
+			InferenceBackend:         "cpu",
 		},
 		DCB0129Documents: docs,
 		PreGoLiveReady:   ready,
-		SignOffMode:      "HUMAN_CSO_REQUIRED",
+		SignOffMode:      signOffPolicy,
 	}
 }
 
 // GetAdminSafetyConfig returns consolidated pre-go-live configuration and DCB0129 readiness.
 func GetAdminSafetyConfig(c *gin.Context) {
-	c.JSON(http.StatusOK, buildSafetyConfig())
+	cfg := buildSafetyConfig()
+	cfg.Observability.InferenceBackend = healing.ProbeOllamaBackend(c.Request.Context(), "")
+	c.JSON(http.StatusOK, cfg)
+}
+
+// GetAdminSafetyTelemetry returns live in-process Prometheus healing counters and policy status.
+func GetAdminSafetyTelemetry(c *gin.Context) {
+	cfg := buildSafetyConfig()
+	c.JSON(http.StatusOK, SafetyTelemetryResponse{
+		Telemetry:        healing.SnapshotTelemetry(),
+		InferenceBackend: healing.ProbeOllamaBackend(c.Request.Context(), ""),
+		SignOffPolicy:    cfg.SignOffMode,
+		PreGoLiveReady:   cfg.PreGoLiveReady,
+		CapturedAt:       time.Now().UTC().Format(time.RFC3339),
+	})
 }
 
 // PostAdminSafetyConfigRehearse executes a read-only CSO SuperPersona pre-go-live rehearsal.
@@ -233,6 +279,9 @@ func PostAdminSafetyConfigRehearse(c *gin.Context) {
 	}
 
 	overall := "READY_FOR_GO_LIVE"
+	if cfg.SignOffMode == "SUPERPERSONA_ENGINEERING" {
+		overall = "REHEARSAL_PASSED_ENGINEERING_POLICY"
+	}
 	for _, d := range cfg.DCB0129Documents {
 		outcome := "PASS"
 		detail := "Signed document present."
@@ -241,9 +290,14 @@ func PostAdminSafetyConfigRehearse(c *gin.Context) {
 			detail = "Document missing."
 			overall = "BLOCKED_PENDING_HUMAN_CSO"
 		} else if d.Status != "SIGNED" {
-			outcome = "BLOCKED_PENDING_HUMAN_CSO"
-			detail = "Draft present; awaiting named human CSO sign-off."
-			overall = "BLOCKED_PENDING_HUMAN_CSO"
+			if cfg.SignOffMode == "SUPERPERSONA_ENGINEERING" {
+				outcome = "PASS"
+				detail = "Draft verified under SUPERPERSONA_ENGINEERING rehearsal policy (non-production)."
+			} else {
+				outcome = "BLOCKED_PENDING_HUMAN_CSO"
+				detail = "Draft present; awaiting named human CSO sign-off."
+				overall = "BLOCKED_PENDING_HUMAN_CSO"
+			}
 		}
 		checks = append(checks, RehearsalCheck{
 			ID:      "CHK-DOC-" + strings.ToUpper(strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(d.Path, "docs/"), ".md"), "_", "-")),

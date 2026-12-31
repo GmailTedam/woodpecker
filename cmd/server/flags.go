@@ -739,6 +739,30 @@ var flags = append([]cli.Flag{
 		Usage:   "max self-healing retries for a pipeline",
 		Value:   2,
 	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_REPAIR_SCOPE"),
+		Name:    "self-healing-repair-scope",
+		Usage:   "autonomous repair scope (off, config_only, draft_pr, branch_with_approval)",
+		Value:   "off",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_REPAIR_APPROVAL_TIER"),
+		Name:    "self-healing-repair-approval-tier",
+		Usage:   "approval tier for autonomous repair (dual_human_with_cso, single_engineer, superpersona_rehearsal)",
+		Value:   "dual_human_with_cso",
+	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_ASYNC_PHI_AUDIT"),
+		Name:    "self-healing-async-phi-audit",
+		Usage:   "enable asynchronous post-step local-LLM audit for unstructured PHI in logs",
+		Value:   false,
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("WOODPECKER_SELF_HEALING_SIGN_OFF_POLICY"),
+		Name:    "self-healing-sign-off-policy",
+		Usage:   "DCB0129 pre-go-live sign-off policy (HUMAN_CSO_REQUIRED or SUPERPERSONA_ENGINEERING)",
+		Value:   "HUMAN_CSO_REQUIRED",
+	},
 }, logger.GlobalLoggerFlags...)
 
 // If woodpecker is running inside a container the default value for

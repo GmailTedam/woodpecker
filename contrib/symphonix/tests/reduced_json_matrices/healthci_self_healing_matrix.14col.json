@@ -1,15 +1,15 @@
 {
   "metadata": {
     "format": "Standard BulletTrain 14-column format",
-    "total_scenarios": 21,
+    "total_scenarios": 27,
     "component": "healthci_self_healing",
     "data_source": "Symphonix HealthCI Autonomous Self-Healing Specification",
     "requirements_doc": "docs/HEALTHCI_SELF_HEALING_REQUIREMENTS.md",
     "executor": "server/pipeline/healing/canonical_matrix_test.go",
     "reconciliation": "Autonomous self-healing suite for Woodpecker HealthCI covering DCB0129 provenance, tiered quarantine, predictive sizing, YAML config repair, multi-agent cross-check, bounded counterfactuals, and air-gapped Qwen 2.5 Coder.",
     "distribution": {
-      "positive": 10,
-      "negative": 7,
+      "positive": 14,
+      "negative": 9,
       "edge": 4
     },
     "requirement_ids": [
@@ -20,10 +20,16 @@
       "FR-HEAL-005",
       "FR-HEAL-006",
       "FR-HEAL-007",
+      "FR-HEAL-008",
+      "FR-HEAL-009",
+      "FR-HEAL-010",
       "NFR-HEAL-001",
       "NFR-HEAL-002",
       "NFR-HEAL-003",
-      "NFR-HEAL-004"
+      "NFR-HEAL-004",
+      "NFR-HEAL-005",
+      "NFR-HEAL-006",
+      "NFR-HEAL-007"
     ]
   },
   "test_cases": [
@@ -860,6 +866,145 @@
       "estimated_duration": 5,
       "automation_status": "automated",
       "notes": "Closes shadow-mode observability blind spot flagged by caid_validate"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0022",
+      "component": "healthci_self_healing",
+      "scenario": "Predictive memory telemetry isolates P95 calculations by repo_id so identical step names across repos never collide",
+      "test_type": "positive",
+      "priority": "high",
+      "expected_outcomes": [
+        "Repo 101 and Repo 202 with identical step name 'build' produce distinct P95 memory predictions",
+        "Repo 202 without telemetry falls back to default without inheriting Repo 101 peaks"
+      ],
+      "preconditions": "TelemetryMemoryPredictor populated for repo 101 step 'build' only",
+      "test_data": {
+        "original": "seed: memory_metrics[repo=101 step=build peak=3000MB]",
+        "requirement_ids": ["FR-HEAL-008"],
+        "acceptance_criteria_ids": ["FR-HEAL-008-AC01"]
+      },
+      "validation_rules": ["repo101_rightsized == true", "repo202_rightsized == false"],
+      "dependencies": ["FR-HEAL-008"],
+      "tags": ["persistence", "repo_isolation", "FR-HEAL-008", "AC:FR-HEAL-008-AC01"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Fixes predictive.go makeMetricKey repoID collision"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0023",
+      "component": "healthci_self_healing",
+      "scenario": "Autonomous code repair fails closed when scope is off or when Turn 2 safety auditor detects assertion deletion",
+      "test_type": "negative",
+      "priority": "critical",
+      "expected_outcomes": [
+        "scope=off returns ErrAutonomousRepairDisabled",
+        "scope=draft_pr rejects patch removing assert.Equal with ErrRepairBlockedBySafety"
+      ],
+      "preconditions": "Candidate patch removes an assertion line",
+      "test_data": {
+        "original": "seed: repair_request[scope=off and scope=draft_pr with assertion removal]",
+        "requirement_ids": ["FR-HEAL-009"],
+        "acceptance_criteria_ids": ["FR-HEAL-009-AC01"]
+      },
+      "validation_rules": ["off_err == ErrAutonomousRepairDisabled", "unsafe_err == ErrRepairBlockedBySafety"],
+      "dependencies": ["FR-HEAL-009"],
+      "tags": ["autonomous_repair", "fail_closed", "FR-HEAL-009", "AC:FR-HEAL-009-AC01"],
+      "estimated_duration": 10,
+      "automation_status": "automated",
+      "notes": "Safeguards autonomous repair against unapproved or unsafe patches"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0024",
+      "component": "healthci_self_healing",
+      "scenario": "Benign autonomous draft PR repair records SHA-256 provenance while protected-branch direct push is hard-blocked",
+      "test_type": "positive",
+      "priority": "high",
+      "expected_outcomes": [
+        "scope=draft_pr with benign diff records DCB0129ProvenanceRecord and returns action=DRAFT_PR",
+        "scope=branch_with_approval targeting main fails closed with ErrProtectedDirectPush"
+      ],
+      "preconditions": "Benign import fix diff evaluated under draft_pr and branch_with_approval",
+      "test_data": {
+        "original": "seed: repair_request[benign_import_fix, target=main]",
+        "requirement_ids": ["FR-HEAL-009"],
+        "acceptance_criteria_ids": ["FR-HEAL-009-AC02"]
+      },
+      "validation_rules": ["draft_outcome.action == 'DRAFT_PR'", "draft_outcome.provenance.diff_sha256 != ''", "protected_err == ErrProtectedDirectPush"],
+      "dependencies": ["FR-HEAL-009"],
+      "tags": ["autonomous_repair", "provenance", "FR-HEAL-009", "AC:FR-HEAL-009-AC02"],
+      "estimated_duration": 10,
+      "automation_status": "automated",
+      "notes": "Enforces protected branch boundary for autonomous repair worker"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0025",
+      "component": "healthci_self_healing",
+      "scenario": "Live Prometheus telemetry snapshot reports accurate healing counter totals without race or panic",
+      "test_type": "positive",
+      "priority": "medium",
+      "expected_outcomes": [
+        "SnapshotTelemetry returns non-negative diagnoses, restarts, redactions, and LLM error counts",
+        "Incrementing redactions via sanitizeForLLM is immediately reflected in SnapshotTelemetry"
+      ],
+      "preconditions": "Prometheus healing collectors registered",
+      "test_data": {
+        "original": "seed: telemetry_snapshot[sanitize CR-999999]",
+        "requirement_ids": ["FR-HEAL-010", "NFR-HEAL-007"],
+        "acceptance_criteria_ids": ["NFR-HEAL-007-AC01"]
+      },
+      "validation_rules": ["after.redactions_total >= before.redactions_total + 1"],
+      "dependencies": ["NFR-HEAL-007"],
+      "tags": ["telemetry", "prometheus", "NFR-HEAL-007", "AC:NFR-HEAL-007-AC01"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Verifies live backend telemetry backing useSignalBox.ts"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0026",
+      "component": "healthci_self_healing",
+      "scenario": "ProbeOllamaBackend accurately distinguishes GPU, CPU, and offline local inference backends",
+      "test_type": "positive",
+      "priority": "medium",
+      "expected_outcomes": [
+        "size_vram > 0 returns 'gpu'",
+        "size_vram == 0 returns 'cpu'",
+        "unreachable server returns 'offline'"
+      ],
+      "preconditions": "Mock Ollama /api/ps endpoints for GPU and CPU states",
+      "test_data": {
+        "original": "seed: ollama_ps[gpu_vram=8GB, cpu_vram=0, offline]",
+        "requirement_ids": ["NFR-HEAL-005"],
+        "acceptance_criteria_ids": ["NFR-HEAL-005-AC01"]
+      },
+      "validation_rules": ["gpu == 'gpu'", "cpu == 'cpu'", "offline == 'offline'"],
+      "dependencies": ["NFR-HEAL-005"],
+      "tags": ["gpu_probe", "local_llm", "NFR-HEAL-005", "AC:NFR-HEAL-005-AC01"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Prevents silent CPU fallback assumptions on GPU-capable deployments"
+    },
+    {
+      "use_case_id": "healthci_heal_triage_0027",
+      "component": "healthci_self_healing",
+      "scenario": "Opt-in async post-step local-LLM PHI audit flags unstructured patient text and increments redactions metric",
+      "test_type": "negative",
+      "priority": "high",
+      "expected_outcomes": [
+        "AuditLogPHIAsync stays disabled when AsyncPHIAudit=false",
+        "When enabled, flags unstructured PHI JSON verdict and increments redactions_total"
+      ],
+      "preconditions": "Mock local LLM returning phi_suspected=true for unstructured clinical note",
+      "test_data": {
+        "original": "seed: async_phi_audit[unstructured patient note in traceback]",
+        "requirement_ids": ["NFR-HEAL-007"],
+        "acceptance_criteria_ids": ["NFR-HEAL-007-AC01"]
+      },
+      "validation_rules": ["disabled_res.audited == false", "enabled_res.phi_suspected == true"],
+      "dependencies": ["NFR-HEAL-007"],
+      "tags": ["async_phi_audit", "zero_phi", "NFR-HEAL-007", "AC:NFR-HEAL-007-AC01"],
+      "estimated_duration": 10,
+      "automation_status": "automated",
+      "notes": "Closes unstructured PHI blind spot without impacting RPC.Log streaming latency"
     }
   ]
 }

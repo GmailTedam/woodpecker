@@ -107,10 +107,10 @@ func TestCanonical14ColumnMatrixSchema(t *testing.T) {
 
 	// Validate Metadata
 	assert.Equal(t, "Standard BulletTrain 14-column format", matrix.Metadata.Format)
-	assert.Equal(t, 21, matrix.Metadata.TotalScenarios)
+	assert.Equal(t, 27, matrix.Metadata.TotalScenarios)
 	assert.Equal(t, "healthci_self_healing", matrix.Metadata.Component)
 	assert.NotEmpty(t, matrix.Metadata.RequirementsDoc)
-	assert.Len(t, matrix.Metadata.RequirementIDs, 11)
+	assert.Len(t, matrix.Metadata.RequirementIDs, 17)
 	assert.Len(t, matrix.TestCases, matrix.Metadata.TotalScenarios)
 
 	// Validate distribution
@@ -462,6 +462,78 @@ func TestCanonical14ColumnExecution(t *testing.T) {
 				_ = sanitizeForLLM("CR-000123")
 				_ = analyzeFailure(ctx, &model.Step{Name: "obs-check", ExitCode: 1}, "lint failed")
 
+			case "healthci_heal_triage_0022":
+				pred := NewTelemetryMemoryPredictor()
+				_ = pred.RecordStepMetric(ctx, StepMetricRecord{RepoID: 101, StepName: "build", PeakMemoryMB: 3000})
+				_, ok101 := pred.PredictStepMemory(ctx, 101, "build", 1024)
+				_, ok202 := pred.PredictStepMemory(ctx, 202, "build", 1024)
+				assert.True(t, ok101)
+				assert.False(t, ok202)
+
+			case "healthci_heal_triage_0023":
+				prevScope := server.Config.SelfHealing.AutonomousRepairScope
+				defer func() { server.Config.SelfHealing.AutonomousRepairScope = prevScope }()
+				server.Config.SelfHealing.AutonomousRepairScope = RepairScopeOff
+				_, errOff := EvaluateAutonomousRepair(ctx, RepairRequest{RepoID: 1, TargetBranch: "feature/x", Patch: CandidatePatch{ProposedDiff: "-assert.Equal(t, 1, 1)"}}, nil, nil)
+				assert.ErrorIs(t, errOff, ErrAutonomousRepairDisabled)
+				server.Config.SelfHealing.AutonomousRepairScope = RepairScopeDraftPR
+				_, errUnsafe := EvaluateAutonomousRepair(ctx, RepairRequest{RepoID: 1, TargetBranch: "feature/x", Patch: CandidatePatch{ProposedDiff: "-assert.Equal(t, 1, 1)"}}, nil, nil)
+				assert.ErrorIs(t, errUnsafe, ErrRepairBlockedBySafety)
+
+			case "healthci_heal_triage_0024":
+				prevScope := server.Config.SelfHealing.AutonomousRepairScope
+				defer func() { server.Config.SelfHealing.AutonomousRepairScope = prevScope }()
+				tracker := NewInMemoryProvenanceTracker()
+				server.Config.SelfHealing.AutonomousRepairScope = RepairScopeDraftPR
+				out, err := EvaluateAutonomousRepair(ctx, RepairRequest{RepoID: 1, PipelineID: 10, StepName: "build", TargetBranch: "feature/fix", Patch: CandidatePatch{ProposedDiff: "+import \"fmt\""}}, nil, tracker)
+				require.NoError(t, err)
+				assert.True(t, out.Allowed)
+				assert.Equal(t, "DRAFT_PR", out.Action)
+				assert.NotEmpty(t, out.Provenance.DiffChecksumSHA256)
+				server.Config.SelfHealing.AutonomousRepairScope = RepairScopeBranchWithApproval
+				_, errProt := EvaluateAutonomousRepair(ctx, RepairRequest{RepoID: 1, PipelineID: 10, StepName: "build", TargetBranch: "main", Patch: CandidatePatch{ProposedDiff: "+import \"fmt\""}}, nil, tracker)
+				assert.ErrorIs(t, errProt, ErrProtectedDirectPush)
+
+			case "healthci_heal_triage_0025":
+				before := SnapshotTelemetry()
+				_ = sanitizeForLLM("CR-999999")
+				after := SnapshotTelemetry()
+				assert.GreaterOrEqual(t, after.RedactionsTotal, before.RedactionsTotal+1)
+
+			case "healthci_heal_triage_0026":
+				gpuSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+					_ = json.NewEncoder(w).Encode(map[string]any{"models": []any{map[string]any{"size_vram": 8589934592}}})
+				}))
+				defer gpuSrv.Close()
+				cpuSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+					_ = json.NewEncoder(w).Encode(map[string]any{"models": []any{map[string]any{"size_vram": 0}}})
+				}))
+				defer cpuSrv.Close()
+				assert.Equal(t, "gpu", ProbeOllamaBackend(ctx, gpuSrv.URL))
+				assert.Equal(t, "cpu", ProbeOllamaBackend(ctx, cpuSrv.URL))
+				assert.Equal(t, "offline", ProbeOllamaBackend(ctx, "http://127.0.0.1:1"))
+
+			case "healthci_heal_triage_0027":
+				prevAsync := server.Config.SelfHealing.AsyncPHIAudit
+				defer func() { server.Config.SelfHealing.AsyncPHIAudit = prevAsync }()
+				server.Config.SelfHealing.AsyncPHIAudit = false
+				dis := AuditLogPHIAsync(ctx, "http://127.0.0.1:1", "note")
+				assert.False(t, dis.Audited)
+
+				phiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+					_ = json.NewEncoder(w).Encode(map[string]any{
+						"message": map[string]any{"content": `{"phi_suspected": true, "reason": "Patient full name and DOB in traceback"}`},
+					})
+				}))
+				defer phiSrv.Close()
+				server.Config.SelfHealing.AsyncPHIAudit = true
+				before := SnapshotTelemetry()
+				res := AuditLogPHIAsync(ctx, phiSrv.URL+"/api/chat", "Patient Jane Doe DOB 1984-05-12")
+				after := SnapshotTelemetry()
+				assert.True(t, res.Audited)
+				assert.True(t, res.PHISuspected)
+				assert.GreaterOrEqual(t, after.RedactionsTotal, before.RedactionsTotal+1)
+
 			default:
 				t.Fatalf("Unimplemented test execution handler for canonical use case: %s", tc.UseCaseID)
 			}
@@ -503,6 +575,8 @@ func TestCanonical14ColumnExecution(t *testing.T) {
 				"server/pipeline/healing/synthetic_eval.go",
 				"server/pipeline/healing/healing.go",
 				"server/pipeline/healing/metrics.go",
+				"server/pipeline/healing/repair_worker.go",
+				"server/pipeline/healing/phi_audit_async.go",
 			},
 			ExecutedAt:      nowUTC,
 			Executor:        "server/pipeline/healing/canonical_matrix_test.go",

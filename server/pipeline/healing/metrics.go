@@ -17,7 +17,54 @@ package healing
 import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+	dto "github.com/prometheus/client_model/go"
 )
+
+// TelemetrySnapshot holds live counter values read from the in-process Prometheus metrics.
+type TelemetrySnapshot struct {
+	DiagnosesTotal  float64            `json:"diagnoses_total"`
+	DiagnosesByType map[string]float64 `json:"diagnoses_by_classification"`
+	RestartsTotal   float64            `json:"restarts_total"`
+	LLMErrorsTotal  float64            `json:"llm_errors_total"`
+	RedactionsTotal float64            `json:"redactions_total"`
+}
+
+func readCounterValue(c prometheus.Counter) float64 {
+	var m dto.Metric
+	if err := c.Write(&m); err != nil || m.Counter == nil {
+		return 0
+	}
+	return m.Counter.GetValue()
+}
+
+// SnapshotTelemetry reads live values from the healing Prometheus collectors for /api/admin/safety-config/telemetry.
+func SnapshotTelemetry() TelemetrySnapshot {
+	byClass := map[string]float64{}
+	var diagSum float64
+	for _, cls := range []string{string(ClassTransient), string(ClassCodeDefect), string(ClassConfigDrift), string(ClassUnknown)} {
+		var clsSum float64
+		for _, src := range []string{"regex", "llm", "exit_137", "fallback"} {
+			clsSum += readCounterValue(diagnosesTotal.WithLabelValues(cls, src))
+		}
+		if clsSum > 0 {
+			byClass[cls] = clsSum
+		}
+		diagSum += clsSum
+	}
+
+	var restarts float64
+	for _, outcome := range []string{"triggered", "skipped_max_retries", "failed"} {
+		restarts += readCounterValue(restartsTotal.WithLabelValues(outcome))
+	}
+
+	return TelemetrySnapshot{
+		DiagnosesTotal:  diagSum,
+		DiagnosesByType: byClass,
+		RestartsTotal:   restarts,
+		LLMErrorsTotal:  readCounterValue(llmErrorsTotal),
+		RedactionsTotal: readCounterValue(redactionsTotal),
+	}
+}
 
 var (
 	diagnosesTotal = promauto.NewCounterVec(

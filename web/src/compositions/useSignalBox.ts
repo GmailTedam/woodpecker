@@ -42,12 +42,38 @@ const clinicalAssuranceStats = ref({
 });
 
 export default function useSignalBox() {
+  async function refreshFromBackend() {
+    try {
+      const resp = await fetch('/api/admin/safety-config/telemetry', { credentials: 'same-origin' });
+      if (!resp.ok) {
+        return;
+      }
+      const data = await resp.json();
+      if (data?.telemetry) {
+        clinicalAssuranceStats.value.redactionsCount = Math.round(data.telemetry.redactions_total ?? 0);
+        clinicalAssuranceStats.value.selfHealingStats.flakyRetries = Math.round(data.telemetry.restarts_total ?? 0);
+      }
+      if (typeof data?.pre_golive_ready === 'boolean') {
+        clinicalAssuranceStats.value.csoSignoff.required = !data.pre_golive_ready;
+        clinicalAssuranceStats.value.csoSignoff.user = data.pre_golive_ready
+          ? 'SIGNED_HUMAN_CSO'
+          : data.sign_off_policy || 'PENDING_HUMAN_CSO';
+      }
+    } catch {
+      // Non-admin or offline fallback keeps safe zero defaults
+    }
+  }
+
   function toggle() {
     isSignalBoxOpen.value = !isSignalBoxOpen.value;
+    if (isSignalBoxOpen.value) {
+      void refreshFromBackend();
+    }
   }
 
   function open() {
     isSignalBoxOpen.value = true;
+    void refreshFromBackend();
   }
 
   function close() {
