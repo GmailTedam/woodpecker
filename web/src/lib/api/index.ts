@@ -469,4 +469,16 @@ export default class WoodpeckerClient extends ApiClient {
       reconnect: true,
     });
   }
+
+  async getAdminSafetyConfig(): Promise<unknown> {
+    return this._get('/api/admin/safety-config');
+  }
+
+  async getAdminSafetyTelemetry(): Promise<unknown> {
+    return this._get('/api/admin/safety-config/telemetry');
+  }
+
+  async postAdminSafetyRehearsal(): Promise<unknown> {
+    return this._post('/api/admin/safety-config/rehearse');
+  }
 }

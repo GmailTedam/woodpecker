@@ -340,8 +340,8 @@ async function loadConfig() {
   error.value = '';
   try {
     const [cfg, tel] = await Promise.all([
-      apiClient.get('/api/admin/safety-config'),
-      apiClient.get('/api/admin/safety-config/telemetry'),
+      apiClient.getAdminSafetyConfig() as Promise<SafetyConfig>,
+      apiClient.getAdminSafetyTelemetry() as Promise<typeof telemetry.value>,
     ]);
     config.value = cfg;
     telemetry.value = tel;
@@ -354,7 +354,7 @@ async function runRehearsal() {
   rehearsing.value = true;
   error.value = '';
   try {
-    rehearsal.value = await apiClient.post('/api/admin/safety-config/rehearse');
+    rehearsal.value = (await apiClient.postAdminSafetyRehearsal()) as CSORehearsal;
   } catch (e) {
     error.value = `Failed to run CSO rehearsal: ${String(e)}`;
   } finally {
