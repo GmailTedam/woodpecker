@@ -1,15 +1,15 @@
 {
   "metadata": {
     "format": "Standard BulletTrain 14-column format",
-    "total_scenarios": 10,
+    "total_scenarios": 18,
     "component": "healthci_real_service",
     "data_source": "HealthCI Real Service End-to-End Governance (DOC-REQ-HEALTHCI-SVC-001)",
     "requirements_doc": "docs/HEALTHCI_REAL_SERVICE_REQUIREMENTS.md",
     "executor": "contrib/symphonix/tests/run_real_service_matrix.py",
     "reconciliation": "Adheres to BulletTrain WS8 / L-CAID-10 zero-mock principle: tests against live running Woodpecker server instance, real PostgreSQL 16 database with Google Tink AEAD envelope encryption, real Qwen 2.5 Coder 32B endpoint, and real gRPC streaming transport.",
     "distribution": {
-      "positive": 6,
-      "negative": 2,
+      "positive": 10,
+      "negative": 6,
       "edge": 2
     },
     "requirement_ids": [
@@ -19,8 +19,13 @@
       "FR-HCI-SVC-004",
       "FR-HCI-SVC-005",
       "FR-HCI-SVC-006",
+      "FR-HCI-SVC-007",
+      "FR-HCI-SVC-008",
+      "FR-HCI-SVC-009",
+      "FR-HCI-SVC-010",
       "NFR-HCI-SVC-001",
-      "NFR-HCI-SVC-002"
+      "NFR-HCI-SVC-002",
+      "NFR-HCI-SVC-003"
     ]
   },
   "test_cases": [
@@ -310,6 +315,197 @@
       "estimated_duration": 20,
       "automation_status": "automated",
       "notes": "Proves model robustness across decision boundaries"
+    },
+    {
+      "use_case_id": "healthci_svc_live_ollama_triage_0011",
+      "component": "healthci_real_service",
+      "scenario": "Live local Ollama (127.0.0.1:11434, qwen2.5-coder:7b-continue-json-tools) returns valid 3-class JSON diagnosis for a real DNS clone failure",
+      "test_type": "positive",
+      "priority": "critical",
+      "expected_outcomes": [
+        "HTTP 200 from live http://127.0.0.1:11434/api/chat",
+        "Response parses as valid JSON with classification in {TRANSIENT, CODE_DEFECT, CONFIG_DRIFT}",
+        "DNS failure classified as TRANSIENT"
+      ],
+      "preconditions": "Local Ollama running on 127.0.0.1:11434 with qwen2.5-coder:7b-continue-json-tools installed",
+      "test_data": {
+        "endpoint": "http://127.0.0.1:11434/api/chat",
+        "model": "qwen2.5-coder:7b-continue-json-tools",
+        "requirement_ids": ["FR-HCI-SVC-007"],
+        "acceptance_criteria_ids": ["FR-HCI-SVC-007-AC01"]
+      },
+      "validation_rules": ["http_status == 200", "json_valid == true", "classification == 'TRANSIENT'"],
+      "dependencies": ["FR-HCI-SVC-007"],
+      "tags": ["real-service", "ollama", "local-llm", "FR-HCI-SVC-007"],
+      "estimated_duration": 15,
+      "automation_status": "automated",
+      "notes": "Real HTTP call to local Ollama without mocks"
+    },
+    {
+      "use_case_id": "healthci_svc_live_ollama_invalid_model_0012",
+      "component": "healthci_real_service",
+      "scenario": "Live local Ollama rejects nonexistent model name with HTTP 404; caller handles error cleanly and falls back deterministically",
+      "test_type": "negative",
+      "priority": "high",
+      "expected_outcomes": [
+        "Live Ollama returns HTTP 404 for nonexistent model",
+        "Caller catches non-200 without panic and falls back cleanly"
+      ],
+      "preconditions": "Local Ollama running on 127.0.0.1:11434",
+      "test_data": {
+        "endpoint": "http://127.0.0.1:11434/api/chat",
+        "model": "nonexistent-model-negative-test:999b",
+        "requirement_ids": ["FR-HCI-SVC-007"],
+        "acceptance_criteria_ids": ["FR-HCI-SVC-007-AC02"]
+      },
+      "validation_rules": ["http_status == 404"],
+      "dependencies": ["FR-HCI-SVC-007"],
+      "tags": ["real-service", "negative", "ollama", "fallback", "FR-HCI-SVC-007"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Negative real-service control for missing local model"
+    },
+    {
+      "use_case_id": "healthci_svc_live_litellm_unauth_refusal_0013",
+      "component": "healthci_real_service",
+      "scenario": "Live LiteLLM gateway (127.0.0.1:4000/v1/models) rejects unauthenticated request with HTTP 401 Unauthorized",
+      "test_type": "negative",
+      "priority": "critical",
+      "expected_outcomes": [
+        "Live LiteLLM gateway enforces bearer authentication",
+        "Unauthenticated request receives HTTP 401"
+      ],
+      "preconditions": "litellm-gateway container running on 127.0.0.1:4000",
+      "test_data": {
+        "endpoint": "http://127.0.0.1:4000/v1/models",
+        "requirement_ids": ["FR-HCI-SVC-008"],
+        "acceptance_criteria_ids": ["FR-HCI-SVC-008-AC01"]
+      },
+      "validation_rules": ["http_status == 401"],
+      "dependencies": ["FR-HCI-SVC-008"],
+      "tags": ["real-service", "negative", "litellm", "auth", "FR-HCI-SVC-008"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Negative real-service auth control on LiteLLM gateway"
+    },
+    {
+      "use_case_id": "healthci_svc_live_woodpecker_api_auth_0014",
+      "component": "healthci_real_service",
+      "scenario": "Live Woodpecker pilot server (127.0.0.1:19100/api/queue/info) returns HTTP 200 and live worker stats with valid WOODPECKER_PAT",
+      "test_type": "positive",
+      "priority": "critical",
+      "expected_outcomes": [
+        "Authenticated GET /api/queue/info returns HTTP 200",
+        "Response includes live stats.worker_count >= 1"
+      ],
+      "preconditions": "pilot-woodpecker-server-1 running on 127.0.0.1:19100 and WOODPECKER_PAT configured",
+      "test_data": {
+        "endpoint": "http://127.0.0.1:19100/api/queue/info",
+        "requirement_ids": ["FR-HCI-SVC-008"],
+        "acceptance_criteria_ids": ["FR-HCI-SVC-008-AC02"]
+      },
+      "validation_rules": ["http_status == 200", "stats.worker_count >= 1"],
+      "dependencies": ["FR-HCI-SVC-008"],
+      "tags": ["real-service", "woodpecker-api", "auth", "FR-HCI-SVC-008"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Positive real-service auth check on live Woodpecker pilot"
+    },
+    {
+      "use_case_id": "healthci_svc_live_woodpecker_api_unauth_0015",
+      "component": "healthci_real_service",
+      "scenario": "Live Woodpecker pilot server (127.0.0.1:19100/api/queue/info) refuses unauthenticated admin queue request with HTTP 401",
+      "test_type": "negative",
+      "priority": "critical",
+      "expected_outcomes": [
+        "Unauthenticated GET /api/queue/info returns HTTP 401",
+        "No queue internals disclosed"
+      ],
+      "preconditions": "pilot-woodpecker-server-1 running on 127.0.0.1:19100",
+      "test_data": {
+        "endpoint": "http://127.0.0.1:19100/api/queue/info",
+        "requirement_ids": ["FR-HCI-SVC-008"],
+        "acceptance_criteria_ids": ["FR-HCI-SVC-008-AC03"]
+      },
+      "validation_rules": ["http_status == 401"],
+      "dependencies": ["FR-HCI-SVC-008"],
+      "tags": ["real-service", "negative", "woodpecker-api", "rbac", "FR-HCI-SVC-008"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Negative real-service RBAC control on live Woodpecker pilot"
+    },
+    {
+      "use_case_id": "healthci_svc_live_postgres_healing_persist_0016",
+      "component": "healthci_real_service",
+      "scenario": "Live PostgreSQL (pilot-postgres-1) persists and queries all 5 healing tables in an isolated sandbox schema with clean CASCADE teardown",
+      "test_type": "positive",
+      "priority": "critical",
+      "expected_outcomes": [
+        "Sandbox schema healthci_sbx_real_svc created on pilot-postgres-1",
+        "All 5 tables (healing_runs, healing_provenance_records, test_quarantines, step_memory_metrics, safety_policy_audit) insert and read back cleanly",
+        "Sandbox schema dropped via DROP SCHEMA ... CASCADE leaving zero residual rows"
+      ],
+      "preconditions": "pilot-postgres-1 container healthy",
+      "test_data": {
+        "sandbox_schema": "healthci_sbx_real_svc",
+        "tables": ["healing_runs", "healing_provenance_records", "test_quarantines", "step_memory_metrics", "safety_policy_audit"],
+        "requirement_ids": ["FR-HCI-SVC-009"],
+        "acceptance_criteria_ids": ["FR-HCI-SVC-009-AC01"]
+      },
+      "validation_rules": ["rows_verified == 5", "sandbox_cleaned == true"],
+      "dependencies": ["FR-HCI-SVC-009"],
+      "tags": ["real-service", "postgresql", "persistence", "sandbox-isolated", "FR-HCI-SVC-009"],
+      "estimated_duration": 10,
+      "automation_status": "automated",
+      "notes": "Real PostgreSQL 5-table round-trip with strict sandbox isolation"
+    },
+    {
+      "use_case_id": "healthci_svc_live_phi_secret_pre_llm_scrub_0017",
+      "component": "healthci_real_service",
+      "scenario": "PHI (CR-94812, NHS 943 476 5919) and credential token (ghp_*) are scrubbed prior to live Ollama call; zero raw identifiers reach the LLM",
+      "test_type": "negative",
+      "priority": "critical",
+      "expected_outcomes": [
+        "Pre-LLM sanitizer redacts CR-94812, 943 476 5919, and ghp_ token",
+        "Sanitized payload dispatched to live Ollama returns valid JSON without raw PHI/secrets"
+      ],
+      "preconditions": "Local Ollama running on 127.0.0.1:11434",
+      "test_data": {
+        "endpoint": "http://127.0.0.1:11434/api/chat",
+        "requirement_ids": ["FR-HCI-SVC-010"],
+        "acceptance_criteria_ids": ["FR-HCI-SVC-010-AC01"]
+      },
+      "validation_rules": ["raw_phi_in_payload == false", "raw_secret_in_payload == false", "http_status == 200"],
+      "dependencies": ["FR-HCI-SVC-010"],
+      "tags": ["real-service", "negative", "zero-phi", "secret-redaction", "FR-HCI-SVC-010"],
+      "estimated_duration": 15,
+      "automation_status": "automated",
+      "notes": "Negative security control proving zero PHI/secret egress to live Ollama"
+    },
+    {
+      "use_case_id": "healthci_svc_caid_compliance_gate_0018",
+      "component": "healthci_real_service",
+      "scenario": "Mandatory CAID compliance gate verifies persisted docs/verification/caid_review_healthci.json covers DCB0129, OWASP-2021, HIPAA, GDPR with passed=true and 0 findings",
+      "test_type": "positive",
+      "priority": "critical",
+      "expected_outcomes": [
+        "docs/verification/caid_review_healthci.json exists and is valid JSON",
+        "passed == true and len(findings) == 0",
+        "frameworks contains DCB0129, OWASP-2021, HIPAA, GDPR"
+      ],
+      "preconditions": "caid_review executed with output_file=docs/verification/caid_review_healthci.json",
+      "test_data": {
+        "artefact_path": "docs/verification/caid_review_healthci.json",
+        "required_frameworks": ["DCB0129", "OWASP-2021", "HIPAA", "GDPR"],
+        "requirement_ids": ["NFR-HCI-SVC-003"],
+        "acceptance_criteria_ids": ["NFR-HCI-SVC-003-AC01"]
+      },
+      "validation_rules": ["artefact.passed == true", "len(artefact.findings) == 0"],
+      "dependencies": ["NFR-HCI-SVC-003"],
+      "tags": ["real-service", "caid-gate", "dcb0129", "owasp", "hipaa", "gdpr", "NFR-HCI-SVC-003"],
+      "estimated_duration": 5,
+      "automation_status": "automated",
+      "notes": "Hard CAID governance gate enforced in both real-service runner and Go CI"
     }
   ]
 }
