@@ -61,6 +61,31 @@ Enforce zero-mock real service validation across the complete Symphonix HealthCI
 - **Category**: Non-functional (auditability). Priority: Critical.
 - **Status**: Reviewed. Version: 1.0.0.
 
+### FR-HCI-SVC-007 -- Live Local Ollama Triage & Negative Invalid-Model Fallback
+- **Statement**: The real service shall obtain valid 3-class JSON triage from the live local Ollama service (`127.0.0.1:11434`, `qwen2.5-coder:7b-continue-json-tools`) and gracefully handle HTTP 404 responses for nonexistent models without crashing.
+- **Category**: Functional. Priority: Critical.
+- **Status**: Reviewed. Version: 1.0.0.
+
+### FR-HCI-SVC-008 -- Live Gateway & Woodpecker API Auth Enforcement (Positive & Negative)
+- **Statement**: Live LiteLLM (`127.0.0.1:4000`) and live Woodpecker (`127.0.0.1:19100`) endpoints shall reject unauthenticated requests with HTTP 401 while admitting valid bearer-authenticated requests with HTTP 200.
+- **Category**: Functional (security). Priority: Critical.
+- **Status**: Reviewed. Version: 1.0.0.
+
+### FR-HCI-SVC-009 -- Live PostgreSQL 5-Table Healing Persistence (Sandbox Verified)
+- **Statement**: All 5 healing tables (`healing_runs`, `healing_provenance_records`, `test_quarantines`, `step_memory_metrics`, `safety_policy_audit`) shall round-trip cleanly against live PostgreSQL (`pilot-postgres-1`) in an isolated sandbox schema with verified teardown.
+- **Category**: Functional. Priority: Critical.
+- **Status**: Reviewed. Version: 1.0.0.
+
+### FR-HCI-SVC-010 -- Live Pre-LLM PHI & Secret Scrubbing Verification
+- **Statement**: Structured patient identifiers (`CR-*`, NHS Modulus 11) and credential tokens (`ghp_*`) shall be scrubbed before dispatch to the live Ollama `/api/chat` endpoint.
+- **Category**: Functional (privacy). Priority: Critical.
+- **Status**: Reviewed. Version: 1.0.0.
+
+### NFR-HCI-SVC-003 -- Mandatory CAID Compliance Gate
+- **Statement**: CI and the real-service harness shall fail closed unless a persisted `caid_review` artefact (`docs/verification/caid_review_healthci.json`) exists covering `DCB0129`, `OWASP-2021`, `HIPAA`, and `GDPR` with `"passed": true` and `0` findings.
+- **Category**: Non-functional (governance gate). Priority: Critical.
+- **Status**: Reviewed. Version: 1.0.0.
+
 ---
 
 ## Requirements Traceability Matrix (RTM)
@@ -77,4 +102,12 @@ NFR-HCI-SVC-001,UC-HCI-SVC-07,healthci_svc_quarantine_immune_boundary_0007,negat
 NFR-HCI-SVC-001,UC-HCI-SVC-08,healthci_svc_multiagent_assertion_rejection_0008,negative,Live-Service,Automated,Verified
 FR-HCI-SVC-001,UC-HCI-SVC-09,healthci_svc_predictive_p95_sizing_0009,edge,Live-Service,Automated,Verified
 FR-HCI-SVC-005,UC-HCI-SVC-10,healthci_svc_bounded_counterfactual_fhir_0010,edge,Live-Service,Automated,Verified
+FR-HCI-SVC-007,UC-HCI-SVC-11,healthci_svc_live_ollama_triage_0011,positive,Live-Service,Automated,Verified
+FR-HCI-SVC-007,UC-HCI-SVC-12,healthci_svc_live_ollama_invalid_model_0012,negative,Live-Service,Automated,Verified
+FR-HCI-SVC-008,UC-HCI-SVC-13,healthci_svc_live_litellm_unauth_refusal_0013,negative,Live-Service,Automated,Verified
+FR-HCI-SVC-008,UC-HCI-SVC-14,healthci_svc_live_woodpecker_api_auth_0014,positive,Live-Service,Automated,Verified
+FR-HCI-SVC-008,UC-HCI-SVC-15,healthci_svc_live_woodpecker_api_unauth_0015,negative,Live-Service,Automated,Verified
+FR-HCI-SVC-009,UC-HCI-SVC-16,healthci_svc_live_postgres_healing_persist_0016,positive,Live-Service,Automated,Verified
+FR-HCI-SVC-010,UC-HCI-SVC-17,healthci_svc_live_phi_secret_pre_llm_scrub_0017,negative,Live-Service,Automated,Verified
+NFR-HCI-SVC-003,UC-HCI-SVC-18,healthci_svc_caid_compliance_gate_0018,positive,Live-Service,Automated,Verified
 ```

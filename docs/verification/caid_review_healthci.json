@@ -1,0 +1,13 @@
+{
+  "target": "C:\\w\\wp-realsvc\\server\\pipeline\\healing",
+  "reviewed_at": "2026-12-31T16:38:29.464569Z",
+  "frameworks": [
+    "DCB0129",
+    "GDPR",
+    "HIPAA",
+    "OWASP-2021"
+  ],
+  "findings": [],
+  "files_scanned": 13,
+  "passed": true
+}
