@@ -1,6 +1,5 @@
 <template>
   <div
-    v-if="mode !== 'none'"
     class="operating-mode-banner flex w-full items-center justify-between px-4 py-1.5 text-xs font-semibold tracking-wider uppercase border-b transition-colors shadow-xs"
     :class="modeClass"
     data-testid="sfds-operating-mode-banner"
@@ -19,10 +18,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 
-// Modes supported by SFDS: 'live' | 'simulation' | 'replay' | 'audit' | 'none'
+// Modes supported by SFDS: 'live' | 'simulation' | 'replay' | 'audit'
 const currentMode = ref<'live' | 'simulation' | 'replay' | 'audit'>('simulation');
-
-const mode = computed(() => currentMode.value);
 
 const modeTitle = computed(() => {
   switch (currentMode.value) {
